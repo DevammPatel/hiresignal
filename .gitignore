@@ -1,0 +1,32 @@
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# secrets
+.env
+
+# data (the lake + warehouse live in object storage / HF Hub, never in git)
+data/
+!tests/fixtures/**
+
+# dbt
+transform/.user.yml
+transform/target/
+transform/dbt_packages/
+transform/logs/
+logs/
+
+# models / caches
+.cache/
+models/*.joblib
+
+.DS_Store
+
+# local editor / tool settings
+.claude/
+.vscode/
+.idea/
