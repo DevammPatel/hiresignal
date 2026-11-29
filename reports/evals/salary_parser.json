@@ -1,0 +1,39 @@
+{
+  "extractor_version": "2026.11.28-2",
+  "n_postings_with_ats_salary": 11172,
+  "n_parser_returned_range": 7736,
+  "n_ats_amount_stated_in_text": 7774,
+  "precision": 0.9882,
+  "recall_when_stated": 0.9793,
+  "error_types": {
+    "other": 68,
+    "period": 10,
+    "magnitude": 7,
+    "currency": 4,
+    "other_zone": 2
+  },
+  "by_source": [
+    {
+      "source": "ashby",
+      "n_with_ats_salary": 3565.0,
+      "stated_in_text_pct": 0.1257,
+      "precision": 0.8815,
+      "recall_when_stated": 0.8571
+    },
+    {
+      "source": "greenhouse",
+      "n_with_ats_salary": 7363.0,
+      "stated_in_text_pct": 0.9946,
+      "precision": 0.9951,
+      "recall_when_stated": 0.987
+    },
+    {
+      "source": "lever",
+      "n_with_ats_salary": 244.0,
+      "stated_in_text_pct": 0.0123,
+      "precision": 0.25,
+      "recall_when_stated": 0.3333
+    }
+  ],
+  "tolerance": 0.02
+}
