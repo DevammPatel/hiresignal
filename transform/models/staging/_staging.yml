@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: stg_lake__observations
+    description: Typed observations with a globally unique `posting_key` (source:board:job_id).
+    columns:
+      - name: posting_key
+        data_tests: [not_null]
+      - name: content_hash
+        data_tests: [not_null]
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [run_id, posting_key]
+
+  - name: stg_lake__fetch_log
+    description: Board-level fetch outcomes, one row per board per run.
+    columns:
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ok, not_found, error]
+
+  - name: stg_lake__fx_rates
+    description: Latest FX rate per currency expressed as USD per unit.
+    columns:
+      - name: currency
+        data_tests: [unique, not_null]
+      - name: usd_per_unit
+        data_tests:
+          - not_null
+          - value_between:
+              arguments:
+                min_value: 0
+                max_value: 10
+
+  - name: stg_silver__postings_enriched
+    description: Latest-extractor enrichment per content version.
+    columns:
+      - name: content_hash
+        data_tests: [unique, not_null]
+      - name: role_family
+        data_tests: [not_null]
+      - name: seniority
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [intern, junior, mid, senior, staff, principal, manager, director, executive]
+      - name: workplace_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [remote, hybrid, onsite]
+              config:
+                where: workplace_type is not null

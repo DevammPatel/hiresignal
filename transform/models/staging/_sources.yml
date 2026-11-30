@@ -1,0 +1,33 @@
+version: 2
+
+sources:
+  - name: lake
+    description: >
+      Bronze layer: immutable Hive-partitioned Parquet written by `hiresignal extract`.
+      Read in place by DuckDB (local disk, or s3:// / hf:// in production).
+    config:
+      meta:
+        external_location: "read_parquet('{{ env_var('HIRESIGNAL_LAKE_DIR', '../data/lake') }}/raw/{name}/**/*.parquet', hive_partitioning = true, union_by_name = true)"
+    tables:
+      - name: observations
+        description: One row per posting per run (posting key + content hash). Drives SCD2 + lifecycle.
+        loaded_at_field: observed_at
+        config:
+          freshness:
+            warn_after: {count: 30, period: hour}
+            error_after: {count: 54, period: hour}
+      - name: payloads
+        description: Full raw JSON, stored only when a content hash is seen for the first time.
+      - name: fetch_log
+        description: One row per board per run, including failures (needed for safe closure detection).
+      - name: fx_rates
+        description: ECB euro foreign exchange reference rates.
+
+  - name: silver
+    description: Silver layer written by `hiresignal enrich` (canonical schema + NLP features).
+    config:
+      meta:
+        external_location: "read_parquet('{{ env_var('HIRESIGNAL_LAKE_DIR', '../data/lake') }}/silver/{name}/**/*.parquet', hive_partitioning = true, union_by_name = true)"
+    tables:
+      - name: postings_enriched
+        description: One row per (content_hash, extractor_version).
