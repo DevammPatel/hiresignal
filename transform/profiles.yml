@@ -1,0 +1,8 @@
+hiresignal:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # Set by the hiresignal CLI (absolute paths); defaults work when running dbt from transform/.
+      path: "{{ env_var('HIRESIGNAL_WAREHOUSE', '../data/warehouse/hiresignal.duckdb') }}"
+      threads: 4

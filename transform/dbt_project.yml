@@ -1,0 +1,52 @@
+name: hiresignal
+version: "0.1.0"
+config-version: 2
+profile: hiresignal
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Salaries outside this band (annual, USD) are rejected as parse errors / non-salary numbers.
+  salary_min_usd: 15000
+  salary_max_usd: 1500000
+  # Minimum group size before a salary percentile is published (privacy + statistical stability).
+  min_group_size: 5
+
+models:
+  hiresignal:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: table
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  hiresignal:
+    +schema: seeds
+    companies:
+      +column_types:
+        company_key: varchar
+        company: varchar
+        ats: varchar
+        slug: varchar
+        n_jobs_at_discovery: integer
+        discovered_on: date
+        enabled: boolean
+        notes: varchar
+    skill_taxonomy:
+      +column_types:
+        skill_id: varchar
+        skill_name: varchar
+        category: varchar
+        aliases: varchar
+        case_sensitive: integer
+        vendor_company_key: varchar
