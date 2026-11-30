@@ -1,0 +1,179 @@
+version: 2
+
+models:
+  - name: fct_postings
+    description: >
+      One row per posting with its current content, lifecycle (open/closed), extracted features
+      and validated USD salary. The grain every dashboard and model builds on.
+    columns:
+      - name: posting_key
+        description: "source:board:job_id — globally unique across ATSs."
+        data_tests: [unique, not_null]
+      - name: company_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_companies')
+                field: company_key
+      - name: role_family
+        data_tests: [not_null]
+      - name: salary_mid_usd
+        data_tests:
+          - value_between:
+              arguments:
+                min_value: "{{ var('salary_min_usd') }}"
+                max_value: "{{ var('salary_max_usd') }}"
+      - name: salary_source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ats, text]
+              config:
+                where: salary_source is not null
+      - name: days_listed
+        data_tests:
+          - value_between:
+              arguments:
+                min_value: 0
+                max_value: 3650
+              config:
+                severity: warn
+    data_tests:
+      - expression_is_true:
+          arguments:
+            expression: "salary_min_usd <= salary_max_usd"
+          config:
+            where: salary_min_usd is not null
+
+  - name: dim_companies
+    description: Company dimension across ATS boards (+ Hacker News as a pseudo-company).
+    columns:
+      - name: company_key
+        data_tests: [unique, not_null]
+
+  - name: dim_skills
+    description: Curated skill taxonomy (seeded from skill_taxonomy.csv).
+    columns:
+      - name: skill_id
+        data_tests: [unique, not_null]
+
+  - name: bridge_posting_skills
+    description: Posting x skill bridge table.
+    columns:
+      - name: skill_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_skills')
+                field: skill_id
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [posting_key, skill_id]
+
+  - name: dim_posting_text
+    description: Description text for open canonical postings (search / embeddings / matching).
+    columns:
+      - name: posting_key
+        data_tests: [unique, not_null]
+      - name: boilerplate_lines
+        description: >-
+          Indexes of the description's lines (split on newlines) that the employer repeats across its postings:
+          About us, benefits, legal notices. Skills and the matcher's resume-side reading skip them.
+        data_tests: [not_null]
+
+  - name: mart_skill_demand
+    description: Skill demand + salary premium per data/AI role family. Public API for the app.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - {name: role_family, data_type: varchar, constraints: [{type: not_null}]}
+      - {name: skill_id, data_type: varchar, constraints: [{type: not_null}]}
+      - {name: skill_name, data_type: varchar}
+      - {name: category, data_type: varchar}
+      - {name: n_postings, data_type: bigint}
+      - {name: n_family_postings, data_type: bigint}
+      - {name: share_of_postings, data_type: double}
+      - {name: demand_rank, data_type: bigint}
+      - {name: n_with_salary, data_type: bigint}
+      - {name: median_salary_with, data_type: double}
+      - {name: median_salary_without, data_type: double}
+      - {name: salary_premium_pct, data_type: double}
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [role_family, skill_id]
+
+  - name: mart_skill_cooccurrence
+    description: Pairwise skill co-occurrence (n >= 10) with lift, Jaccard and conditional probabilities.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [skill_a, skill_b]
+
+  - name: mart_salary_bands
+    description: Salary percentiles with grouping-set rollups; groups under min_group_size suppressed.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - {name: role_family, data_type: varchar}
+      - {name: seniority, data_type: varchar}
+      - {name: region, data_type: varchar}
+      - {name: n_postings, data_type: integer}
+      - {name: p10_usd, data_type: double}
+      - {name: p25_usd, data_type: double}
+      - {name: p50_usd, data_type: double}
+      - {name: p75_usd, data_type: double}
+      - {name: p90_usd, data_type: double}
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [role_family, seniority, region]
+      - expression_is_true:
+          arguments:
+            expression: "p10_usd <= p25_usd and p25_usd <= p50_usd and p50_usd <= p75_usd and p75_usd <= p90_usd"
+
+  - name: mart_company_hiring
+    description: Company-level data/AI hiring profile.
+    columns:
+      - name: company_key
+        data_tests: [unique, not_null]
+
+  - name: mart_market_daily
+    description: Daily open stock, inflow and outflow per role family.
+
+  - name: mart_pipeline_runs
+    description: Run-level operational metrics (success rate, change rate, latency).
+    columns:
+      - name: run_id
+        data_tests: [unique, not_null]
+      - name: board_success_rate
+        data_tests:
+          - value_between:
+              arguments:
+                min_value: 0.9
+                max_value: 1
+              config:
+                severity: warn
+
+exposures:
+  - name: hiresignal_app
+    label: HireSignal Streamlit app
+    type: application
+    maturity: medium
+    url: http://localhost:8501
+    description: Market dashboard, skills explorer, salary estimator, resume matcher, ask-the-data.
+    depends_on:
+      - ref('fct_postings')
+      - ref('mart_skill_demand')
+      - ref('mart_skill_cooccurrence')
+      - ref('mart_salary_bands')
+      - ref('mart_company_hiring')
+      - ref('mart_market_daily')
+      - ref('mart_pipeline_runs')
+      - ref('dim_posting_text')
+    owner:
+      name: HireSignal maintainers
