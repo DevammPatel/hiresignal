@@ -1,0 +1,73 @@
+version: 2
+
+models:
+  - name: int_posting_versions
+    description: SCD2 history of posting content (gaps-and-islands over observations).
+    columns:
+      - name: posting_version_key
+        data_tests: [unique, not_null]
+    data_tests:
+      - expression_is_true:
+          arguments:
+            expression: "valid_to is null or valid_to > valid_from"
+
+  - name: int_posting_lifecycle
+    description: First/last seen, open flag and closure detection per posting.
+    columns:
+      - name: posting_key
+        data_tests: [unique, not_null]
+    data_tests:
+      - expression_is_true:
+          arguments:
+            expression: "not (is_open and closed_detected_at is not null)"
+
+  - name: int_posting_salaries
+    description: Annualised USD salary per content version with provenance (ats vs text).
+    columns:
+      - name: content_hash
+        data_tests: [unique, not_null]
+      - name: salary_source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ats, text]
+    data_tests:
+      - expression_is_true:
+          arguments:
+            expression: "salary_min_local <= salary_max_local"
+
+unit_tests:
+  - name: scd2_handles_revert_to_previous_content
+    description: "A -> B -> A must produce three versions, not two overlapping ones."
+    model: int_posting_versions
+    given:
+      - input: ref('stg_lake__observations')
+        rows:
+          - {posting_key: "gh:acme:1", content_hash: "A", observed_at: "2026-11-01 00:00:00", run_id: "r1"}
+          - {posting_key: "gh:acme:1", content_hash: "A", observed_at: "2026-11-02 00:00:00", run_id: "r2"}
+          - {posting_key: "gh:acme:1", content_hash: "B", observed_at: "2026-11-03 00:00:00", run_id: "r3"}
+          - {posting_key: "gh:acme:1", content_hash: "A", observed_at: "2026-11-04 00:00:00", run_id: "r4"}
+    expect:
+      rows:
+        - {posting_version_key: "gh:acme:1#1", content_hash: "A", n_observations: 2, is_current_version: false}
+        - {posting_version_key: "gh:acme:1#2", content_hash: "B", n_observations: 1, is_current_version: false}
+        - {posting_version_key: "gh:acme:1#3", content_hash: "A", n_observations: 1, is_current_version: true}
+
+  - name: lifecycle_ignores_failed_fetches
+    description: "A board whose latest fetch FAILED must not mark its postings as closed."
+    model: int_posting_lifecycle
+    given:
+      - input: ref('stg_lake__observations')
+        rows:
+          - {posting_key: "gh:acme:1", source: "greenhouse", slug: "acme", company_key: "acme", job_id: "1", observed_at: "2026-11-01 00:00:00", run_id: "r1"}
+          - {posting_key: "gh:acme:2", source: "greenhouse", slug: "acme", company_key: "acme", job_id: "2", observed_at: "2026-11-01 00:00:00", run_id: "r1"}
+          - {posting_key: "gh:acme:2", source: "greenhouse", slug: "acme", company_key: "acme", job_id: "2", observed_at: "2026-11-02 00:00:00", run_id: "r2"}
+      - input: ref('stg_lake__fetch_log')
+        rows:
+          - {source: "greenhouse", slug: "acme", fetched_at: "2026-11-01 00:00:00", is_ok: true}
+          - {source: "greenhouse", slug: "acme", fetched_at: "2026-11-02 00:00:00", is_ok: true}
+          - {source: "greenhouse", slug: "acme", fetched_at: "2026-11-03 00:00:00", is_ok: false}
+    expect:
+      rows:
+        - {posting_key: "gh:acme:1", is_open: false, closed_detected_at: "2026-11-02 00:00:00"}
+        - {posting_key: "gh:acme:2", is_open: true, closed_detected_at: null}
