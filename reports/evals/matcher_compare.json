@@ -1,0 +1,494 @@
+{
+  "generated_at": "2026-11-28T17:26:08+00:00",
+  "k": 10,
+  "n_candidates": 200,
+  "scoring": "the current code for both builds; each brings its own postings, skills, vectors and resume-side skills",
+  "query_rule": "company-board postings with at least 6 recognised skills in either build, in both indexes with the same text and role family",
+  "builds": {
+    "baseline": {
+      "warehouse": "baseline.duckdb",
+      "extractor_version": "2026.11.27-8",
+      "skills_in_taxonomy": 149,
+      "index_postings": 2007,
+      "model": "BAAI/bge-small-en-v1.5"
+    },
+    "current": {
+      "warehouse": "hiresignal.duckdb",
+      "extractor_version": "2026.11.28-2",
+      "skills_in_taxonomy": 156,
+      "index_postings": 2007,
+      "model": "BAAI/bge-small-en-v1.5"
+    }
+  },
+  "methods": {
+    "dice": "0.8 meaning + 0.2 Dice skill fit (current)",
+    "coverage": "0.65 meaning + 0.35 share of the posting's listed skills the resume has (first version)",
+    "semantic": "meaning only (baseline)"
+  },
+  "pool": {
+    "postings_in_both": 2007,
+    "only_in_baseline": 0,
+    "only_in_current": 0,
+    "eligible_in_either": 1422,
+    "dropped_text_changed": 0,
+    "dropped_family_changed": 0
+  },
+  "queries": {
+    "n": 1422,
+    "by_family": {
+      "ai_engineering": 263,
+      "analytics_engineering": 47,
+      "data_analysis": 92,
+      "data_engineering": 184,
+      "data_science": 245,
+      "ml_engineering": 431,
+      "research_science": 160
+    }
+  },
+  "baseline_metrics": {
+    "dice": {
+      "same_family_p": 0.5464,
+      "ndcg": 0.7175,
+      "thin_share": 0.0205,
+      "mean_matched": 5.131
+    },
+    "coverage": {
+      "same_family_p": 0.4895,
+      "ndcg": 0.6531,
+      "thin_share": 0.3279,
+      "mean_matched": 3.2727
+    },
+    "semantic": {
+      "same_family_p": 0.4844,
+      "ndcg": 0.6458,
+      "thin_share": 0.0881,
+      "mean_matched": 3.3364
+    },
+    "same_family_p_by_family": {
+      "ai_engineering": {
+        "n": 263,
+        "dice": 0.607,
+        "coverage": 0.625,
+        "semantic": 0.553
+      },
+      "analytics_engineering": {
+        "n": 47,
+        "dice": 0.34,
+        "coverage": 0.226,
+        "semantic": 0.281
+      },
+      "data_analysis": {
+        "n": 92,
+        "dice": 0.32,
+        "coverage": 0.284,
+        "semantic": 0.284
+      },
+      "data_engineering": {
+        "n": 184,
+        "dice": 0.687,
+        "coverage": 0.55,
+        "semantic": 0.597
+      },
+      "data_science": {
+        "n": 245,
+        "dice": 0.673,
+        "coverage": 0.582,
+        "semantic": 0.527
+      },
+      "ml_engineering": {
+        "n": 431,
+        "dice": 0.659,
+        "coverage": 0.623,
+        "semantic": 0.615
+      },
+      "research_science": {
+        "n": 160,
+        "dice": 0.538,
+        "coverage": 0.536,
+        "semantic": 0.534
+      }
+    },
+    "all_queries": {
+      "dice": {
+        "same_family_p": 0.6094,
+        "ndcg": 0.7561,
+        "thin_share": 0.0207,
+        "mean_matched": 4.9297
+      },
+      "coverage": {
+        "same_family_p": 0.5622,
+        "ndcg": 0.7154,
+        "thin_share": 0.3727,
+        "mean_matched": 2.998
+      },
+      "semantic": {
+        "same_family_p": 0.5446,
+        "ndcg": 0.694,
+        "thin_share": 0.0873,
+        "mean_matched": 3.1892
+      }
+    }
+  },
+  "current_metrics": {
+    "dice": {
+      "same_family_p": 0.5657,
+      "ndcg": 0.7314,
+      "thin_share": 0.014,
+      "mean_matched": 5.2048
+    },
+    "coverage": {
+      "same_family_p": 0.5121,
+      "ndcg": 0.6675,
+      "thin_share": 0.2878,
+      "mean_matched": 3.3963
+    },
+    "semantic": {
+      "same_family_p": 0.4812,
+      "ndcg": 0.6448,
+      "thin_share": 0.0709,
+      "mean_matched": 3.3373
+    },
+    "same_family_p_by_family": {
+      "ai_engineering": {
+        "n": 263,
+        "dice": 0.614,
+        "coverage": 0.694,
+        "semantic": 0.549
+      },
+      "analytics_engineering": {
+        "n": 47,
+        "dice": 0.347,
+        "coverage": 0.219,
+        "semantic": 0.283
+      },
+      "data_analysis": {
+        "n": 92,
+        "dice": 0.335,
+        "coverage": 0.329,
+        "semantic": 0.285
+      },
+      "data_engineering": {
+        "n": 184,
+        "dice": 0.699,
+        "coverage": 0.571,
+        "semantic": 0.598
+      },
+      "data_science": {
+        "n": 245,
+        "dice": 0.692,
+        "coverage": 0.627,
+        "semantic": 0.528
+      },
+      "ml_engineering": {
+        "n": 431,
+        "dice": 0.663,
+        "coverage": 0.619,
+        "semantic": 0.608
+      },
+      "research_science": {
+        "n": 160,
+        "dice": 0.61,
+        "coverage": 0.525,
+        "semantic": 0.518
+      }
+    },
+    "all_queries": {
+      "dice": {
+        "same_family_p": 0.626,
+        "ndcg": 0.7671,
+        "thin_share": 0.0144,
+        "mean_matched": 5.0183
+      },
+      "coverage": {
+        "same_family_p": 0.5856,
+        "ndcg": 0.7307,
+        "thin_share": 0.3261,
+        "mean_matched": 3.1712
+      },
+      "semantic": {
+        "same_family_p": 0.5401,
+        "ndcg": 0.692,
+        "thin_share": 0.0695,
+        "mean_matched": 3.2052
+      }
+    }
+  },
+  "same_family_p_change": {
+    "dice": {
+      "mean": 0.0193,
+      "ci95": [
+        0.0144,
+        0.0245
+      ],
+      "queries_better": 331,
+      "queries_worse": 183,
+      "queries_tied": 908,
+      "all_queries": {
+        "mean": 0.0167,
+        "ci95": [
+          0.012,
+          0.0212
+        ],
+        "queries_better": 331,
+        "queries_worse": 183,
+        "queries_tied": 908
+      },
+      "by_family": {
+        "ai_engineering": {
+          "mean": 0.0068,
+          "ci95": [
+            -0.0027,
+            0.016
+          ],
+          "queries_better": 54,
+          "queries_worse": 36,
+          "queries_tied": 173
+        },
+        "analytics_engineering": {
+          "mean": 0.0064,
+          "ci95": [
+            -0.0064,
+            0.0213
+          ],
+          "queries_better": 7,
+          "queries_worse": 4,
+          "queries_tied": 36
+        },
+        "data_analysis": {
+          "mean": 0.0152,
+          "ci95": [
+            0.0033,
+            0.0283
+          ],
+          "queries_better": 16,
+          "queries_worse": 6,
+          "queries_tied": 70
+        },
+        "data_engineering": {
+          "mean": 0.012,
+          "ci95": [
+            0.0033,
+            0.0212
+          ],
+          "queries_better": 33,
+          "queries_worse": 18,
+          "queries_tied": 133
+        },
+        "data_science": {
+          "mean": 0.0184,
+          "ci95": [
+            0.0069,
+            0.0302
+          ],
+          "queries_better": 51,
+          "queries_worse": 22,
+          "queries_tied": 172
+        },
+        "ml_engineering": {
+          "mean": 0.0046,
+          "ci95": [
+            -0.0026,
+            0.0123
+          ],
+          "queries_better": 99,
+          "queries_worse": 76,
+          "queries_tied": 256
+        },
+        "research_science": {
+          "mean": 0.0719,
+          "ci95": [
+            0.0494,
+            0.0956
+          ],
+          "queries_better": 71,
+          "queries_worse": 21,
+          "queries_tied": 68
+        }
+      }
+    },
+    "coverage": {
+      "mean": 0.0226,
+      "ci95": [
+        0.0159,
+        0.0299
+      ],
+      "queries_better": 461,
+      "queries_worse": 281,
+      "queries_tied": 680,
+      "all_queries": {
+        "mean": 0.0234,
+        "ci95": [
+          0.0173,
+          0.0299
+        ],
+        "queries_better": 461,
+        "queries_worse": 281,
+        "queries_tied": 680
+      },
+      "by_family": {
+        "ai_engineering": {
+          "mean": 0.0688,
+          "ci95": [
+            0.0536,
+            0.0848
+          ],
+          "queries_better": 109,
+          "queries_worse": 22,
+          "queries_tied": 132
+        },
+        "analytics_engineering": {
+          "mean": -0.0064,
+          "ci95": [
+            -0.0319,
+            0.0191
+          ],
+          "queries_better": 9,
+          "queries_worse": 9,
+          "queries_tied": 29
+        },
+        "data_analysis": {
+          "mean": 0.0457,
+          "ci95": [
+            0.0283,
+            0.0674
+          ],
+          "queries_better": 31,
+          "queries_worse": 7,
+          "queries_tied": 54
+        },
+        "data_engineering": {
+          "mean": 0.0207,
+          "ci95": [
+            0.0076,
+            0.0353
+          ],
+          "queries_better": 53,
+          "queries_worse": 27,
+          "queries_tied": 104
+        },
+        "data_science": {
+          "mean": 0.0445,
+          "ci95": [
+            0.0331,
+            0.0563
+          ],
+          "queries_better": 95,
+          "queries_worse": 27,
+          "queries_tied": 123
+        },
+        "ml_engineering": {
+          "mean": -0.0037,
+          "ci95": [
+            -0.0139,
+            0.0067
+          ],
+          "queries_better": 116,
+          "queries_worse": 130,
+          "queries_tied": 185
+        },
+        "research_science": {
+          "mean": -0.0112,
+          "ci95": [
+            -0.0344,
+            0.0125
+          ],
+          "queries_better": 48,
+          "queries_worse": 59,
+          "queries_tied": 53
+        }
+      }
+    },
+    "semantic": {
+      "mean": -0.0033,
+      "ci95": [
+        -0.0058,
+        -0.0006
+      ],
+      "queries_better": 122,
+      "queries_worse": 175,
+      "queries_tied": 1125,
+      "all_queries": {
+        "mean": -0.0045,
+        "ci95": [
+          -0.0071,
+          -0.0021
+        ],
+        "queries_better": 122,
+        "queries_worse": 175,
+        "queries_tied": 1125
+      },
+      "by_family": {
+        "ai_engineering": {
+          "mean": -0.0042,
+          "ci95": [
+            -0.0099,
+            0.0011
+          ],
+          "queries_better": 21,
+          "queries_worse": 30,
+          "queries_tied": 212
+        },
+        "analytics_engineering": {
+          "mean": 0.0021,
+          "ci95": [
+            -0.0043,
+            0.0106
+          ],
+          "queries_better": 2,
+          "queries_worse": 1,
+          "queries_tied": 44
+        },
+        "data_analysis": {
+          "mean": 0.0011,
+          "ci95": [
+            -0.0065,
+            0.0098
+          ],
+          "queries_better": 8,
+          "queries_worse": 7,
+          "queries_tied": 77
+        },
+        "data_engineering": {
+          "mean": 0.0005,
+          "ci95": [
+            -0.0043,
+            0.006
+          ],
+          "queries_better": 11,
+          "queries_worse": 11,
+          "queries_tied": 162
+        },
+        "data_science": {
+          "mean": 0.0008,
+          "ci95": [
+            -0.0041,
+            0.0057
+          ],
+          "queries_better": 19,
+          "queries_worse": 18,
+          "queries_tied": 208
+        },
+        "ml_engineering": {
+          "mean": -0.0077,
+          "ci95": [
+            -0.0125,
+            -0.0026
+          ],
+          "queries_better": 41,
+          "queries_worse": 68,
+          "queries_tied": 322
+        },
+        "research_science": {
+          "mean": -0.0156,
+          "ci95": [
+            -0.0262,
+            -0.005
+          ],
+          "queries_better": 20,
+          "queries_worse": 40,
+          "queries_tied": 100
+        }
+      }
+    }
+  }
+}
