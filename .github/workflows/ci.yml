@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --python 3.12
+      - name: Lint
+        run: uv run ruff check src tests app
+      - name: Unit tests (parsers, classifiers, SQL guardrails, adapters)
+        run: uv run pytest
+      - name: Smoke-test the whole pipeline on a few live boards
+        run: |
+          uv run hiresignal fx
+          uv run hiresignal extract --only greenhouse --limit 5
+          uv run hiresignal enrich
+          uv run hiresignal build   # dbt models + data tests + unit tests + contracts
