@@ -1,0 +1,48 @@
+import streamlit as st
+
+from hiresignal.llm.client import LLMClient
+from hiresignal.llm.sql_agent import UnsafeSQL, ask, readonly_connection, run_with_timeout, validate_sql
+
+st.title("Ask the data")
+
+client = LLMClient(min_interval_s=0)
+examples = [
+    "Which 10 companies pay the highest median salary for data engineers?",
+    "What share of AI engineering postings are remote, by region?",
+    "Which skills appear most in analytics engineering postings that mention dbt?",
+]
+
+if client.available:
+    st.caption(f"Natural language -> SQL with `{client.model}`. Every query is parsed and checked (read-only, "
+               "SELECT only, allow-listed tables, row limit, timeout) before it runs.")
+    question = st.text_input("Question", placeholder=examples[0])
+    st.pills("Try", examples, key="ex")
+    question = question or st.session_state.get("ex")
+    if question:
+        with st.spinner("Writing and checking SQL…"):
+            ans = ask(question, client)
+        if ans.sql:
+            st.code(ans.sql, language="sql")
+        if ans.error:
+            st.error(ans.error)
+        else:
+            st.write(ans.explanation)
+            st.dataframe(ans.data, hide_index=True)
+else:
+    st.info("LLM mode is off. Add a free key to `.env` to enable it: Gemini or Groq free tiers, or a local Ollama "
+            "model (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`). The guarded SQL console below works without one.")
+
+st.subheader("Guarded SQL console")
+st.caption("The same guardrails the LLM's SQL goes through. Try `drop table marts.fct_postings` or "
+           "`select * from read_csv('/etc/passwd')` to see them block it.")
+sql = st.text_area("SQL", height=140, value=(
+    "select role_family, count(*) as open_postings, median(salary_mid_usd) as median_pay\n"
+    "from marts.fct_postings\nwhere is_open and not is_duplicate and is_data_ai\ngroup by 1 order by 2 desc"))
+if st.button("Run", type="primary"):
+    try:
+        safe = validate_sql(sql)
+        st.dataframe(run_with_timeout(readonly_connection(), safe), hide_index=True)
+    except UnsafeSQL as e:
+        st.error(f"Blocked by guardrails: {e}")
+    except Exception as e:  # noqa: BLE001
+        st.error(f"Query error: {e}")
