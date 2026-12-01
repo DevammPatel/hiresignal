@@ -1,0 +1,151 @@
+{
+  "salary_model": {
+    "n_train": 16807,
+    "n_companies": 243,
+    "cv": "GroupKFold(5) by company",
+    "model": {
+      "mae_usd": 43298.9281801738,
+      "median_ape": 0.17000848761225767,
+      "within_10pct": 0.31409531742726243,
+      "within_20pct": 0.5598857618849289,
+      "r2_log": 0.5607396281906236,
+      "pi80_coverage": 0.6284881299458559,
+      "pi80_median_width_usd": 92028.37819824523,
+      "conformal_pi80_coverage": 0.8000742658438493,
+      "conformal_pi80_median_width_usd": 135509.45709774835
+    },
+    "baseline_global_median": {
+      "mae_usd": 66439.36597846136,
+      "median_ape": 0.2765285996055227,
+      "within_10pct": 0.17724757541500566,
+      "within_20pct": 0.37067888379841735,
+      "r2_log": -0.03529941988250629
+    },
+    "baseline_family_x_seniority_median": {
+      "mae_usd": 55731.613167132746,
+      "median_ape": 0.22197481136892266,
+      "within_10pct": 0.25441780210626525,
+      "within_20pct": 0.46349735229368716,
+      "r2_log": 0.21680059288578357
+    },
+    "model_data_ai_subset": {
+      "mae_usd": 51428.78252828271,
+      "median_ape": 0.14814540286155997,
+      "within_10pct": 0.37298091042584436,
+      "within_20pct": 0.6343612334801763,
+      "r2_log": 0.5114564487317612,
+      "pi80_coverage": 0.6299559471365639,
+      "pi80_median_width_usd": 90666.25583990528
+    },
+    "feature_group_importance": [
+      {
+        "feature_group": "job title text",
+        "mdape_increase": 0.09543259640421742
+      },
+      {
+        "feature_group": "location (region/country/metro)",
+        "mdape_increase": 0.07353915058594329
+      },
+      {
+        "feature_group": "seniority",
+        "mdape_increase": 0.06675527379900004
+      },
+      {
+        "feature_group": "years of experience",
+        "mdape_increase": 0.05084598751456882
+      },
+      {
+        "feature_group": "role family",
+        "mdape_increase": 0.04498301539714564
+      },
+      {
+        "feature_group": "skills",
+        "mdape_increase": 0.027087232485170105
+      },
+      {
+        "feature_group": "remote / workplace",
+        "mdape_increase": 0.022062949407047925
+      },
+      {
+        "feature_group": "skill count",
+        "mdape_increase": 0.003599321021051191
+      }
+    ]
+  },
+  "archetypes": {
+    "k": 10,
+    "reconstruction_error_by_k": {
+      "4": 266.07690711921407,
+      "5": 261.6253909224135,
+      "6": 258.1254637627027,
+      "7": 254.68026033608945,
+      "8": 251.4143263567976,
+      "9": 248.7897279222077,
+      "10": 245.53272555956102,
+      "11": 242.5922602761594,
+      "12": 239.81037506847886
+    },
+    "vocab_size": 121,
+    "n_postings": 1956,
+    "archetypes": [
+      {
+        "archetype_id": 0,
+        "label": "Apache Airflow + Data warehousing + Snowflake",
+        "n_postings": 26
+      },
+      {
+        "archetype_id": 1,
+        "label": "Reinforcement learning + Post-training (RLHF & preference tuning) + Research publications",
+        "n_postings": 200
+      },
+      {
+        "archetype_id": 2,
+        "label": "Dashboards & data visualization + Looker + Reporting",
+        "n_postings": 164
+      },
+      {
+        "archetype_id": 3,
+        "label": "TypeScript + RAG + AI agents",
+        "n_postings": 382
+      },
+      {
+        "archetype_id": 4,
+        "label": "Causal inference + R + Statistics",
+        "n_postings": 300
+      },
+      {
+        "archetype_id": 5,
+        "label": "Java + Apache Kafka + Scala",
+        "n_postings": 116
+      },
+      {
+        "archetype_id": 6,
+        "label": "Go + Kubernetes + Terraform",
+        "n_postings": 170
+      },
+      {
+        "archetype_id": 7,
+        "label": "pandas + scikit-learn + NumPy",
+        "n_postings": 81
+      },
+      {
+        "archetype_id": 8,
+        "label": "Azure + GCP + AWS",
+        "n_postings": 150
+      },
+      {
+        "archetype_id": 9,
+        "label": "TensorFlow/Keras + Deep learning + PyTorch",
+        "n_postings": 367
+      }
+    ]
+  },
+  "survival": {
+    "n_postings": 1825,
+    "n_closed_events": 2,
+    "min_events": 30,
+    "published": false,
+    "message": "Only 2 closures observed so far; survival curves are published once 30+ closures accumulate (a few days of daily runs)."
+  },
+  "runtime_s": 80.6
+}
