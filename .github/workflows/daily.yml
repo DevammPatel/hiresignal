@@ -1,0 +1,76 @@
+name: daily-pipeline
+
+# Runs the whole platform once a day for free: public repos get unlimited standard-runner minutes.
+on:
+  schedule:
+    - cron: "17 6 * * *"   # 06:17 UTC daily (off the top of the hour, when Actions queues are busiest)
+  workflow_dispatch:
+
+permissions:
+  contents: write    # commit the generated weekly report
+  pages: write       # publish dbt docs (lineage) to GitHub Pages
+  id-token: write
+
+concurrency:
+  group: daily-pipeline
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      HF_DATASET_REPO: ${{ vars.HF_DATASET_REPO }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+      LLM_MODEL: ${{ vars.LLM_MODEL }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --python 3.12
+
+      - name: Restore the lake (yesterday's state)
+        run: uv run hiresignal pull
+
+      - name: Extract -> enrich -> dbt build -> train -> evaluate -> embed -> report
+        run: uv run hiresignal run
+
+      - name: Source freshness
+        run: uv run hiresignal freshness
+
+      - name: Optional LLM extraction sample (only if an LLM is configured)
+        if: ${{ vars.LLM_MODEL != '' }}
+        run: uv run hiresignal llm-extract --limit 40
+
+      - name: Publish lake + warehouse + model (open dataset, app reads it)
+        run: uv run hiresignal publish
+
+      - name: Commit the report (Mondays, or on manual runs)
+        run: |
+          if [ "$(date -u +%u)" = "1" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            git config user.name "hiresignal-bot"
+            git config user.email "hiresignal-bot@users.noreply.github.com"
+            git add reports/
+            git commit -m "report: $(date -u +%F)" || echo "nothing to commit"
+            git push
+          fi
+
+      - name: Build dbt docs (lineage graph)
+        run: uv run hiresignal docs
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: transform/target
+
+  deploy-docs:
+    needs: pipeline
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
