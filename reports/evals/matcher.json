@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-11-28T17:20:12+00:00",
+  "generated_at": "2026-12-03T19:21:32+00:00",
   "k": 10,
   "thin_max_skills": 2,
   "n_candidates": 200,
-  "index_postings": 2007,
+  "index_postings": 1980,
   "extractor_version": "2026.11.28-2",
   "methods": {
     "dice": "0.8 meaning + 0.2 Dice skill fit (current)",
@@ -11,180 +11,180 @@
     "semantic": "meaning only (baseline)"
   },
   "standin_resumes": {
-    "n_queries": 1394,
+    "n_queries": 1374,
     "rule": "every company-board posting in the index with at least 6 recognised skills",
     "weighting": "each role family weighs the same; all_queries weighs each query the same",
     "dice": {
-      "same_family_p": 0.5651,
-      "ndcg": 0.7323,
-      "thin_share": 0.0125,
-      "mean_matched": 5.2564
+      "same_family_p": 0.5928,
+      "ndcg": 0.7474,
+      "thin_share": 0.0123,
+      "mean_matched": 5.2913
     },
     "coverage": {
-      "same_family_p": 0.5126,
-      "ndcg": 0.6692,
-      "thin_share": 0.285,
-      "mean_matched": 3.4254
+      "same_family_p": 0.5344,
+      "ndcg": 0.6822,
+      "thin_share": 0.2598,
+      "mean_matched": 3.5516
     },
     "semantic": {
-      "same_family_p": 0.4823,
-      "ndcg": 0.6476,
-      "thin_share": 0.07,
-      "mean_matched": 3.3717
+      "same_family_p": 0.5046,
+      "ndcg": 0.6587,
+      "thin_share": 0.0645,
+      "mean_matched": 3.4204
     },
     "same_family_p_by_family": {
       "ai_engineering": {
-        "n": 258,
-        "dice": 0.61,
-        "coverage": 0.692,
-        "semantic": 0.544
+        "n": 272,
+        "dice": 0.674,
+        "coverage": 0.723,
+        "semantic": 0.602
       },
       "analytics_engineering": {
-        "n": 47,
-        "dice": 0.347,
-        "coverage": 0.219,
-        "semantic": 0.283
+        "n": 52,
+        "dice": 0.438,
+        "coverage": 0.258,
+        "semantic": 0.327
       },
       "data_analysis": {
-        "n": 88,
-        "dice": 0.337,
-        "coverage": 0.334,
-        "semantic": 0.291
+        "n": 92,
+        "dice": 0.402,
+        "coverage": 0.41,
+        "semantic": 0.334
       },
       "data_engineering": {
-        "n": 182,
-        "dice": 0.701,
-        "coverage": 0.572,
-        "semantic": 0.598
+        "n": 166,
+        "dice": 0.66,
+        "coverage": 0.564,
+        "semantic": 0.564
       },
       "data_science": {
-        "n": 236,
+        "n": 220,
         "dice": 0.689,
-        "coverage": 0.627,
-        "semantic": 0.534
+        "coverage": 0.626,
+        "semantic": 0.54
       },
       "ml_engineering": {
-        "n": 428,
-        "dice": 0.665,
-        "coverage": 0.621,
-        "semantic": 0.61
+        "n": 419,
+        "dice": 0.685,
+        "coverage": 0.615,
+        "semantic": 0.619
       },
       "research_science": {
-        "n": 155,
-        "dice": 0.606,
-        "coverage": 0.523,
-        "semantic": 0.516
+        "n": 153,
+        "dice": 0.6,
+        "coverage": 0.544,
+        "semantic": 0.547
       }
     },
     "all_queries": {
       "dice": {
-        "same_family_p": 0.6258,
-        "ndcg": 0.7674,
-        "thin_share": 0.0133,
-        "mean_matched": 5.0634
+        "same_family_p": 0.6429,
+        "ndcg": 0.7794,
+        "thin_share": 0.013,
+        "mean_matched": 5.1011
       },
       "coverage": {
-        "same_family_p": 0.5861,
-        "ndcg": 0.7314,
-        "thin_share": 0.3238,
-        "mean_matched": 3.1953
+        "same_family_p": 0.597,
+        "ndcg": 0.7379,
+        "thin_share": 0.2975,
+        "mean_matched": 3.3062
       },
       "semantic": {
-        "same_family_p": 0.5417,
-        "ndcg": 0.6945,
-        "thin_share": 0.0685,
-        "mean_matched": 3.2352
+        "same_family_p": 0.5581,
+        "ndcg": 0.7056,
+        "thin_share": 0.064,
+        "mean_matched": 3.2937
       }
     },
     "same_family_p_change": {
-      "mean": 0.0526,
+      "mean": 0.0584,
       "ci95": [
-        0.0413,
-        0.0633
+        0.0477,
+        0.0699
       ],
-      "queries_better": 636,
-      "queries_worse": 410,
-      "queries_tied": 348,
+      "queries_better": 639,
+      "queries_worse": 385,
+      "queries_tied": 350,
       "all_queries": {
-        "mean": 0.0397,
+        "mean": 0.0459,
         "ci95": [
-          0.0296,
-          0.0501
+          0.0356,
+          0.0568
         ],
-        "queries_better": 636,
-        "queries_worse": 410,
-        "queries_tied": 348
+        "queries_better": 639,
+        "queries_worse": 385,
+        "queries_tied": 350
       },
       "by_family": {
         "ai_engineering": {
-          "mean": -0.0818,
+          "mean": -0.0485,
           "ci95": [
-            -0.105,
-            -0.0597
+            -0.0691,
+            -0.0294
           ],
-          "queries_better": 63,
-          "queries_worse": 126,
-          "queries_tied": 69
+          "queries_better": 75,
+          "queries_worse": 113,
+          "queries_tied": 84
         },
         "analytics_engineering": {
-          "mean": 0.1277,
+          "mean": 0.1808,
           "ci95": [
-            0.0936,
-            0.1638
+            0.1481,
+            0.2173
           ],
-          "queries_better": 30,
+          "queries_better": 44,
           "queries_worse": 0,
-          "queries_tied": 17
+          "queries_tied": 8
         },
         "data_analysis": {
-          "mean": 0.0034,
+          "mean": -0.0076,
           "ci95": [
-            -0.033,
-            0.0375
+            -0.0435,
+            0.0305
           ],
           "queries_better": 37,
-          "queries_worse": 27,
-          "queries_tied": 24
+          "queries_worse": 32,
+          "queries_tied": 23
         },
         "data_engineering": {
-          "mean": 0.1291,
+          "mean": 0.0958,
           "ci95": [
-            0.1022,
-            0.1561
+            0.0669,
+            0.1253
           ],
-          "queries_better": 113,
-          "queries_worse": 23,
-          "queries_tied": 46
+          "queries_better": 91,
+          "queries_worse": 30,
+          "queries_tied": 45
         },
         "data_science": {
           "mean": 0.0627,
           "ci95": [
-            0.0352,
-            0.0894
+            0.0359,
+            0.0891
           ],
-          "queries_better": 120,
-          "queries_worse": 65,
-          "queries_tied": 51
+          "queries_better": 115,
+          "queries_worse": 59,
+          "queries_tied": 46
         },
         "ml_engineering": {
-          "mean": 0.0444,
+          "mean": 0.0702,
           "ci95": [
-            0.0264,
-            0.0617
+            0.0511,
+            0.0881
           ],
-          "queries_better": 193,
-          "queries_worse": 127,
-          "queries_tied": 108
+          "queries_better": 210,
+          "queries_worse": 104,
+          "queries_tied": 105
         },
         "research_science": {
-          "mean": 0.0826,
+          "mean": 0.0556,
           "ci95": [
-            0.0535,
-            0.111
+            0.0255,
+            0.085
           ],
-          "queries_better": 80,
-          "queries_worse": 42,
-          "queries_tied": 33
+          "queries_better": 67,
+          "queries_worse": 47,
+          "queries_tied": 39
         }
       }
     }
@@ -192,28 +192,28 @@
   "handwritten_resumes": {
     "n_queries": 7,
     "dice": {
-      "same_family_p": 0.7714,
-      "ndcg": 0.8836,
+      "same_family_p": 0.7571,
+      "ndcg": 0.8841,
       "thin_share": 0.0,
-      "mean_matched": 6.2571
+      "mean_matched": 6.3714
     },
     "coverage": {
-      "same_family_p": 0.7714,
-      "ndcg": 0.8702,
-      "thin_share": 0.1286,
-      "mean_matched": 4.7
+      "same_family_p": 0.7429,
+      "ndcg": 0.8667,
+      "thin_share": 0.0857,
+      "mean_matched": 4.8857
     },
     "semantic": {
-      "same_family_p": 0.7571,
-      "ndcg": 0.8508,
-      "thin_share": 0.0143,
-      "mean_matched": 4.9857
+      "same_family_p": 0.7714,
+      "ndcg": 0.8787,
+      "thin_share": 0.0,
+      "mean_matched": 4.9143
     },
     "same_family_p_change": {
-      "mean": 0.0,
+      "mean": 0.0143,
       "ci95": [
         -0.1,
-        0.1143
+        0.1429
       ],
       "queries_better": 2,
       "queries_worse": 3,
@@ -226,12 +226,12 @@
           "thin_share": 0.0,
           "top3": [
             "Data Engineer · Sigma Computing",
-            "Data Engineer · HelloFresh",
-            "Senior Software Engineer, Data Engineering · Chime"
+            "Senior Software Engineer, Data Engineering · Chime",
+            "Senior Data Engineer · Sumo Logic"
           ]
         },
         "coverage": {
-          "same_family_p": 0.9,
+          "same_family_p": 0.8,
           "thin_share": 0.1,
           "top3": [
             "Principal Data Engineer, Data Quality & Datasets Pipelines · Wayve",
@@ -240,7 +240,7 @@
           ]
         },
         "semantic": {
-          "same_family_p": 0.9,
+          "same_family_p": 1.0,
           "thin_share": 0.0,
           "top3": [
             "Data Engineer · Sigma Computing",
@@ -254,7 +254,7 @@
           "same_family_p": 0.8,
           "thin_share": 0.0,
           "top3": [
-            "Analytics Engineer I · Mollie",
+            "GTM Data Analytics Engineer · Together AI",
             "Senior Product Analyst · Fivetran",
             "Senior Analytics Engineer · Temporal"
           ]
@@ -263,18 +263,18 @@
           "same_family_p": 0.5,
           "thin_share": 0.0,
           "top3": [
-            "Analytics Engineer I · Mollie",
             "Analytics Engineer · Braintrust",
-            "Senior Analytics Engineer · Temporal"
+            "Senior Data Solutions Analyst, People Analytics · Chime",
+            "GTM Data Analytics Engineer · Together AI"
           ]
         },
         "semantic": {
           "same_family_p": 0.6,
           "thin_share": 0.0,
           "top3": [
+            "GTM Data Analytics Engineer · Together AI",
             "Senior Product Analyst · Fivetran",
-            "Senior Director, Analytics Engineering, Data Analytics & AI · Snowflake",
-            "Analytics Engineer I · Mollie"
+            "Senior Director, Analytics Engineering, Data Analytics & AI · Snowflake"
           ]
         }
       },
@@ -283,18 +283,18 @@
           "same_family_p": 0.8,
           "thin_share": 0.0,
           "top3": [
+            "Data Analyst- Finance · Paytm",
             "Senior Data Analyst · MongoDB",
-            "Data Analyst · Stripe",
-            "Data Analyst - Investments · N26"
+            "Data Analyst · Stripe"
           ]
         },
         "coverage": {
-          "same_family_p": 0.9,
-          "thin_share": 0.1,
+          "same_family_p": 0.8,
+          "thin_share": 0.0,
           "top3": [
-            "Software Engineer & Data Analyst · Early-stage Startup",
+            "Senior Data Analyst - Seller Engagement · Back Market",
             "Sustainability Data, Reporting & Automation Sr Data Analyst · Okta",
-            "Senior Data Analyst · MongoDB"
+            "Data Analyst- Finance · Paytm"
           ]
         },
         "semantic": {
@@ -303,7 +303,7 @@
           "top3": [
             "Data Analyst - Investments · N26",
             "Data Analyst · Stripe",
-            "Senior Data Analyst · MongoDB"
+            "Data Analyst- Finance · Paytm"
           ]
         }
       },
@@ -321,9 +321,9 @@
           "same_family_p": 1.0,
           "thin_share": 0.0,
           "top3": [
+            "Senior Product Data Scientist · Deliveroo",
             "Data Scientist, FinEng · OpenAI",
-            "Data Scientist  - Business Analytics · Spotify",
-            "Data Scientist, Discovery & Recommendations · Twitch"
+            "Senior Data Scientist (Economist) · Deliveroo"
           ]
         },
         "semantic": {
@@ -338,30 +338,30 @@
       },
       "ml_engineering": {
         "dice": {
-          "same_family_p": 1.0,
+          "same_family_p": 0.9,
           "thin_share": 0.0,
           "top3": [
             "Machine Learning Engineer · Faculty",
             "Senior Machine Learning Engineer · Faculty",
-            "Staff Backline Engineer – ML/AI · Databricks"
+            "Senior AI Engineer · ML6"
           ]
         },
         "coverage": {
           "same_family_p": 1.0,
-          "thin_share": 0.2,
+          "thin_share": 0.1,
           "top3": [
-            "Machine Learning Engineer (Python, ML) · Hestus",
             "Senior Machine Learning Engineer · Faculty",
-            "Machine Learning Engineering Manager, Application Software · Wayve"
+            "Machine Learning Engineering Manager, Application Software · Wayve",
+            "Machine Learning Engineer · Faculty"
           ]
         },
         "semantic": {
-          "same_family_p": 1.0,
-          "thin_share": 0.1,
+          "same_family_p": 0.9,
+          "thin_share": 0.0,
           "top3": [
             "Machine Learning Engineer · Faculty",
-            "Machine Learning Engineer, Public Sector · Scale AI",
-            "Senior Machine Learning Engineer · Faculty"
+            "Senior AI Engineer · ML6",
+            "Machine Learning Engineer, Public Sector · Scale AI"
           ]
         }
       },
@@ -370,27 +370,27 @@
           "same_family_p": 0.6,
           "thin_share": 0.0,
           "top3": [
+            "Generative AI Engineer – LLM, RAG, Python · Microcom",
             "Curriculum Manager - AI Engineering · DataCamp",
-            "Sr Software Engineer - Agentic Applications (Full Stack) · Databricks",
-            "Principal AI Engineer - Context - Agents and Context · Elastic"
+            "Sr Software Engineer - Agentic Applications (Full Stack) · Databricks"
           ]
         },
         "coverage": {
           "same_family_p": 0.8,
           "thin_share": 0.3,
           "top3": [
+            "AI Engineer · Mastra YC'25",
             "Applied AI Engineer, Plugins · OpenAI",
-            "Member of Technical Staff - Applied AI · DoorDash",
-            "Research Engineer, Model Evaluation and Improvement · Benchling"
+            "Member of Technical Staff - Applied AI · DoorDash"
           ]
         },
         "semantic": {
           "same_family_p": 0.5,
           "thin_share": 0.0,
           "top3": [
+            "Generative AI Engineer – LLM, RAG, Python · Microcom",
             "ML Engineer Manager, AI Conversation Platform · Stripe",
-            "Senior Machine Learning Engineer - Orchestration - Applied AI & LLMs (x/f/m) · Doctolib",
-            "Sr Software Engineer - Agentic Applications (Full Stack) · Databricks"
+            "Full Stack Engineer, ML Engineer, Member of Technical Staff · Artificial Analysis"
           ]
         }
       },
@@ -400,21 +400,21 @@
           "thin_share": 0.0,
           "top3": [
             "Senior / Staff Machine Learning Engineer - Behavior Models for Road Users · Zoox",
-            "Machine Learning Engineer · IMC Trading",
-            "Machine Learning Scientist/Engineer · Wayve"
+            "Machine Learning Scientist/Engineer · Wayve",
+            "Staff / Senior Machine Learning Engineer, Reinforcement Learning · Wayve"
           ]
         },
         "coverage": {
           "same_family_p": 0.3,
-          "thin_share": 0.2,
+          "thin_share": 0.1,
           "top3": [
-            "Machine Learning Engineer · IMC Trading",
             "Research Engineer/Research Scientist, RL/Reasoning · OpenAI",
-            "Senior / Staff Machine Learning Engineer - Behavior Models for Road Users · Zoox"
+            "Senior / Staff Machine Learning Engineer - Behavior Models for Road Users · Zoox",
+            "Machine Learning Engineer, 3D Simulation · Zoox"
           ]
         },
         "semantic": {
-          "same_family_p": 0.4,
+          "same_family_p": 0.5,
           "thin_share": 0.0,
           "top3": [
             "Machine Learning Scientist/Engineer · Wayve",
