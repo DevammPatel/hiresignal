@@ -1,151 +1,150 @@
 {
   "salary_model": {
-    "n_train": 16866,
-    "n_companies": 241,
+    "n_train": 17574,
+    "n_companies": 243,
     "cv": "GroupKFold(5) by company",
     "model": {
-      "mae_usd": 43514.70705501032,
-      "median_ape": 0.17560937958165967,
-      "within_10pct": 0.3095576900272738,
-      "within_20pct": 0.5549626467449307,
-      "r2_log": 0.5589391719362182,
-      "pi80_coverage": 0.6317443377208586,
-      "pi80_median_width_usd": 90638.82499519289,
-      "conformal_pi80_coverage": 0.800702661174622,
-      "conformal_pi80_median_width_usd": 133686.51190685475
+      "mae_usd": 43870.37778579807,
+      "median_ape": 0.17660537374492435,
+      "within_10pct": 0.3101741208603619,
+      "within_20pct": 0.5488221235916695,
+      "r2_log": 0.5540191281704461,
+      "pi80_coverage": 0.6265505860930921,
+      "pi80_median_width_usd": 89990.32616837302,
+      "conformal_pi80_coverage": 0.7955378678716192,
+      "conformal_pi80_median_width_usd": 133001.78011052756
     },
     "baseline_global_median": {
-      "mae_usd": 66743.75376497094,
-      "median_ape": 0.28051029188805265,
-      "within_10pct": 0.17585675323135302,
-      "within_20pct": 0.3666548084904542,
-      "r2_log": -0.04461982363883954
+      "mae_usd": 67277.40702173665,
+      "median_ape": 0.28301493143498024,
+      "within_10pct": 0.17008080118356664,
+      "within_20pct": 0.3579720040969614,
+      "r2_log": -0.049823556484664744
     },
     "baseline_family_x_seniority_median": {
-      "mae_usd": 56312.46267639037,
-      "median_ape": 0.2271140350877193,
-      "within_10pct": 0.25050397248903117,
-      "within_20pct": 0.45873354678050515,
-      "r2_log": 0.20270205611100256
+      "mae_usd": 56899.010896779335,
+      "median_ape": 0.22962092504900328,
+      "within_10pct": 0.24422442244224424,
+      "within_20pct": 0.45021053829520885,
+      "r2_log": 0.20447332322491185
     },
     "model_data_ai_subset": {
-      "mae_usd": 51902.61458096669,
-      "median_ape": 0.15038872068636253,
-      "within_10pct": 0.34204630321135177,
-      "within_20pct": 0.6288274831964152,
-      "r2_log": 0.4650294304237973,
-      "pi80_coverage": 0.6191187453323376,
-      "pi80_median_width_usd": 84823.5019012829
+      "mae_usd": 51855.07169615945,
+      "median_ape": 0.1482930712136181,
+      "within_10pct": 0.3495639534883721,
+      "within_20pct": 0.622093023255814,
+      "r2_log": 0.468476590092366,
+      "pi80_coverage": 0.6206395348837209,
+      "pi80_median_width_usd": 87997.99567292166
     },
     "feature_group_importance": [
       {
         "feature_group": "job title text",
-        "mdape_increase": 0.08986774053758573
+        "mdape_increase": 0.08992363374611594
       },
       {
         "feature_group": "location (region/country/metro)",
-        "mdape_increase": 0.06980336269367793
+        "mdape_increase": 0.07379175978191183
       },
       {
         "feature_group": "seniority",
-        "mdape_increase": 0.059439849723417225
+        "mdape_increase": 0.0653573843073248
       },
       {
         "feature_group": "years of experience",
-        "mdape_increase": 0.04660569887572655
+        "mdape_increase": 0.04996059578932541
       },
       {
         "feature_group": "role family",
-        "mdape_increase": 0.04488237214349286
+        "mdape_increase": 0.04377590257897258
       },
       {
         "feature_group": "skills",
-        "mdape_increase": 0.026899585869861225
+        "mdape_increase": 0.026519840310237113
       },
       {
         "feature_group": "remote / workplace",
-        "mdape_increase": 0.018238982652669
+        "mdape_increase": 0.01776735370990944
       },
       {
         "feature_group": "skill count",
-        "mdape_increase": 0.004314696571304001
+        "mdape_increase": 0.0032869232096988665
       }
     ]
   },
   "archetypes": {
     "k": 10,
     "reconstruction_error_by_k": {
-      "4": 263.2468843891334,
-      "5": 258.93793758826183,
-      "6": 255.56722319700285,
-      "7": 251.90940000497153,
-      "8": 248.87676035237078,
-      "9": 245.4251717229761,
-      "10": 242.68790809756612,
-      "11": 239.6593686696787,
-      "12": 236.90081838115984
+      "4": 264.70991674136957,
+      "5": 260.5004491782093,
+      "6": 256.70398346912583,
+      "7": 253.3711061253316,
+      "8": 250.0647459741919,
+      "9": 246.8858728198897,
+      "10": 244.02202838874229,
+      "11": 241.23061289727136,
+      "12": 238.65047643718515
     },
-    "vocab_size": 119,
-    "n_postings": 1931,
+    "vocab_size": 122,
+    "n_postings": 1926,
     "archetypes": [
       {
         "archetype_id": 0,
         "label": "Apache Spark + Apache Kafka + Apache Flink",
-        "n_postings": 27
+        "n_postings": 35
       },
       {
         "archetype_id": 1,
-        "label": "Post-training (RLHF & preference tuning) + Reinforcement learning + Fine-tuning (LoRA/SFT)",
-        "n_postings": 149
+        "label": "Reinforcement learning + Post-training (RLHF & preference tuning) + Research publications",
+        "n_postings": 181
       },
       {
         "archetype_id": 2,
-        "label": "Causal inference + R + Statistics",
-        "n_postings": 170
+        "label": "dbt + Business intelligence (BI) + Looker",
+        "n_postings": 156
       },
       {
         "archetype_id": 3,
-        "label": "TypeScript + React + RAG",
-        "n_postings": 354
+        "label": "GCP + Azure + AWS",
+        "n_postings": 134
       },
       {
         "archetype_id": 4,
-        "label": "MLOps / model serving + MLflow + Ray",
-        "n_postings": 102
+        "label": "Causal inference + R + Statistics",
+        "n_postings": 315
       },
       {
         "archetype_id": 5,
-        "label": "Go + Linux + C++",
-        "n_postings": 142
-      },
-      {
-        "archetype_id": 6,
-        "label": "GCP + Azure + AWS",
+        "label": "React + TypeScript + PostgreSQL",
         "n_postings": 175
       },
       {
+        "archetype_id": 6,
+        "label": "Go + Kubernetes + Linux",
+        "n_postings": 204
+      },
+      {
         "archetype_id": 7,
-        "label": "dbt + Business intelligence (BI) + Looker",
-        "n_postings": 340
+        "label": "RAG + LangChain/LangGraph + Vector databases",
+        "n_postings": 288
       },
       {
         "archetype_id": 8,
         "label": "pandas + NumPy + scikit-learn",
-        "n_postings": 91
+        "n_postings": 80
       },
       {
         "archetype_id": 9,
-        "label": "Deep learning + TensorFlow/Keras + PyTorch",
-        "n_postings": 381
+        "label": "TensorFlow/Keras + Deep learning + PyTorch",
+        "n_postings": 358
       }
     ]
   },
   "survival": {
-    "n_postings": 1804,
-    "n_closed_events": 0,
+    "n_postings": 1876,
+    "n_closed_events": 74,
     "min_events": 30,
-    "published": false,
-    "message": "Only 0 closures observed so far; survival curves are published once 30+ closures accumulate (a few days of daily runs)."
+    "published": true
   },
-  "runtime_s": 82.0
+  "runtime_s": 83.5
 }
