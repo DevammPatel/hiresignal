@@ -1,6 +1,6 @@
 """Salary model: predicts the annual USD pay range for a posting from what the posting says.
 
-Design decisions (each one is in docs/decisions/0005-salary-model.md):
+Design decisions (each one is in docs/decisions.md, 0005):
   * Target = log(salary midpoint). Pay is right-skewed; log makes errors multiplicative (10% off
     is equally bad at $80k and $400k) and stabilises variance.
   * Three quantile gradient-boosting models (p10/p50/p90) -> a point estimate AND an 80%
