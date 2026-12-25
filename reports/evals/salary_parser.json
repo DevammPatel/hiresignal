@@ -1,36 +1,36 @@
 {
   "extractor_version": "2026.11.28-2",
-  "n_postings_with_ats_salary": 29850,
-  "n_parser_returned_range": 23123,
-  "n_ats_amount_stated_in_text": 23250,
-  "precision": 0.9913,
-  "recall_when_stated": 0.9821,
+  "n_postings_with_ats_salary": 32667,
+  "n_parser_returned_range": 25376,
+  "n_ats_amount_stated_in_text": 25466,
+  "precision": 0.9914,
+  "recall_when_stated": 0.9828,
   "error_types": {
-    "other": 132,
-    "period": 35,
+    "other": 141,
+    "period": 37,
     "magnitude": 17,
-    "other_zone": 9,
-    "currency": 8
+    "other_zone": 12,
+    "currency": 10
   },
   "by_source": [
     {
       "source": "ashby",
-      "n_with_ats_salary": 6746.0,
-      "stated_in_text_pct": 0.0886,
-      "precision": 0.8586,
-      "recall_when_stated": 0.8361
+      "n_with_ats_salary": 7365.0,
+      "stated_in_text_pct": 0.0927,
+      "precision": 0.8667,
+      "recall_when_stated": 0.8492
     },
     {
       "source": "greenhouse",
-      "n_with_ats_salary": 22769.0,
-      "stated_in_text_pct": 0.9947,
-      "precision": 0.9949,
-      "recall_when_stated": 0.986
+      "n_with_ats_salary": 24941.0,
+      "stated_in_text_pct": 0.9935,
+      "precision": 0.995,
+      "recall_when_stated": 0.9866
     },
     {
       "source": "lever",
-      "n_with_ats_salary": 335.0,
-      "stated_in_text_pct": 0.0119,
+      "n_with_ats_salary": 361.0,
+      "stated_in_text_pct": 0.0111,
       "precision": 0.4,
       "recall_when_stated": 0.5
     }

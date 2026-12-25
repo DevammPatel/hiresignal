@@ -1,150 +1,159 @@
 {
   "salary_model": {
-    "n_train": 20683,
+    "n_train": 21427,
     "n_companies": 242,
     "cv": "GroupKFold(5) by company",
     "model": {
-      "mae_usd": 43186.65432172341,
-      "median_ape": 0.17725734707978166,
-      "within_10pct": 0.30817579654788957,
-      "within_20pct": 0.5458589179519412,
-      "r2_log": 0.5698300191964898,
-      "pi80_coverage": 0.6372383116569164,
-      "pi80_median_width_usd": 90948.78666227157,
-      "conformal_pi80_coverage": 0.7920571408968711,
-      "conformal_pi80_median_width_usd": 131007.03912690817
+      "mae_usd": 42873.971195393264,
+      "median_ape": 0.17431747368365028,
+      "within_10pct": 0.3102627526018575,
+      "within_20pct": 0.5542539786250992,
+      "r2_log": 0.5650046460869955,
+      "pi80_coverage": 0.6385868297008447,
+      "pi80_median_width_usd": 89888.98831514087,
+      "conformal_pi80_coverage": 0.7991454277374899,
+      "conformal_pi80_median_width_usd": 129453.43998448485
     },
     "baseline_global_median": {
-      "mae_usd": 67046.39181936857,
-      "median_ape": 0.2885691446842526,
-      "within_10pct": 0.1756031523473384,
-      "within_20pct": 0.367209785814437,
-      "r2_log": -0.043061770208451255
+      "mae_usd": 66250.57259532365,
+      "median_ape": 0.28135593220338984,
+      "within_10pct": 0.17720632846408738,
+      "within_20pct": 0.3667335604611005,
+      "r2_log": -0.030759756505239322
     },
     "baseline_family_x_seniority_median": {
-      "mae_usd": 56231.95150606779,
-      "median_ape": 0.23152196471809064,
-      "within_10pct": 0.25392834695160277,
-      "within_20pct": 0.45027317120340377,
-      "r2_log": 0.2137015147265603
+      "mae_usd": 55842.79117468614,
+      "median_ape": 0.2319517709118312,
+      "within_10pct": 0.23829747514817753,
+      "within_20pct": 0.4519064731413637,
+      "r2_log": 0.21639270575281289
     },
     "model_data_ai_subset": {
-      "mae_usd": 51383.07071509183,
-      "median_ape": 0.14990552341368846,
-      "within_10pct": 0.35012755102040816,
-      "within_20pct": 0.6154336734693877,
-      "r2_log": 0.48622275325819886,
-      "pi80_coverage": 0.6198979591836735,
-      "pi80_median_width_usd": 89260.2381613856
+      "mae_usd": 50052.42125282715,
+      "median_ape": 0.14582133277269285,
+      "within_10pct": 0.33911965282083073,
+      "within_20pct": 0.6391816491010539,
+      "r2_log": 0.5070864728243627,
+      "pi80_coverage": 0.6243025418474891,
+      "pi80_median_width_usd": 87309.18398052893
     },
     "feature_group_importance": [
       {
         "feature_group": "job title text",
-        "mdape_increase": 0.09326649446704773
+        "mdape_increase": 0.09132137412427267
       },
       {
         "feature_group": "location (region/country/metro)",
-        "mdape_increase": 0.08233034846547736
+        "mdape_increase": 0.07892149670857938
       },
       {
         "feature_group": "seniority",
-        "mdape_increase": 0.06202950019315138
+        "mdape_increase": 0.05731948610543174
       },
       {
         "feature_group": "years of experience",
-        "mdape_increase": 0.04917140185884231
+        "mdape_increase": 0.048493662760644596
       },
       {
         "feature_group": "role family",
-        "mdape_increase": 0.040673082902272124
+        "mdape_increase": 0.039255157357936644
       },
       {
         "feature_group": "skills",
-        "mdape_increase": 0.028771574071245375
+        "mdape_increase": 0.026281407215451177
       },
       {
         "feature_group": "remote / workplace",
-        "mdape_increase": 0.018801160361270327
+        "mdape_increase": 0.015651359834968032
       },
       {
         "feature_group": "skill count",
-        "mdape_increase": 0.0042371011363082954
+        "mdape_increase": 0.003842073525632673
       }
     ]
   },
   "archetypes": {
     "k": 10,
     "reconstruction_error_by_k": {
-      "4": 255.39837415222837,
-      "5": 251.3232243115821,
-      "6": 247.35523220438745,
-      "7": 243.68850435352883,
-      "8": 240.3131671842964,
-      "9": 237.6772024777317,
-      "10": 234.2173101513574,
-      "11": 232.05499087288382,
-      "12": 228.98301028885237
+      "4": 254.89593847752732,
+      "5": 250.82615331428974,
+      "6": 246.83629902976526,
+      "7": 243.37871622557938,
+      "8": 239.79466211629548,
+      "9": 236.63635715483844,
+      "10": 233.84713470442333,
+      "11": 231.16212665775421,
+      "12": 228.73269420812565
     },
-    "vocab_size": 117,
-    "n_postings": 1852,
+    "vocab_size": 116,
+    "n_postings": 1857,
     "archetypes": [
       {
         "archetype_id": 0,
-        "label": "dbt + Business intelligence (BI) + Reporting",
-        "n_postings": 107
+        "label": "Apache Spark + Apache Kafka + Apache Flink",
+        "n_postings": 31
       },
       {
         "archetype_id": 1,
         "label": "Reinforcement learning + Post-training (RLHF & preference tuning) + Distributed training",
-        "n_postings": 150
+        "n_postings": 163
       },
       {
         "archetype_id": 2,
         "label": "Causal inference + R + Statistics",
-        "n_postings": 257
+        "n_postings": 178
       },
       {
         "archetype_id": 3,
         "label": "GCP + Azure + AWS",
-        "n_postings": 114
+        "n_postings": 115
       },
       {
         "archetype_id": 4,
-        "label": "MLOps / model serving + MLflow + Feature stores",
-        "n_postings": 84
+        "label": "MLOps / model serving + MLflow + Ray",
+        "n_postings": 93
       },
       {
         "archetype_id": 5,
         "label": "Go + Linux + C++",
-        "n_postings": 119
+        "n_postings": 117
       },
       {
         "archetype_id": 6,
-        "label": "Apache Spark + Apache Kafka + Apache Flink",
-        "n_postings": 156
+        "label": "TypeScript + React + JavaScript",
+        "n_postings": 377
       },
       {
         "archetype_id": 7,
-        "label": "TypeScript + React + JavaScript",
-        "n_postings": 408
+        "label": "dbt + Business intelligence (BI) + Reporting",
+        "n_postings": 343
       },
       {
         "archetype_id": 8,
         "label": "pandas + scikit-learn + NumPy",
-        "n_postings": 88
+        "n_postings": 82
       },
       {
         "archetype_id": 9,
         "label": "Deep learning + TensorFlow/Keras + NLP",
-        "n_postings": 369
+        "n_postings": 358
       }
     ]
   },
   "survival": {
-    "n_postings": 2157,
-    "n_closed_events": 423,
+    "n_postings": 2221,
+    "n_closed_events": 480,
     "min_events": 30,
-    "published": true
+    "published": true,
+    "median_days_to_close": {
+      "all_data_ai": 57.0,
+      "ai_engineering": 55.1,
+      "data_analysis": 40.1,
+      "data_engineering": 36.7,
+      "data_science": 80.0,
+      "ml_engineering": 62.1,
+      "research_science": 82.1
+    }
   },
-  "runtime_s": 92.4
+  "runtime_s": 79.3
 }

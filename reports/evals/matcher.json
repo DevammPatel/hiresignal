@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-21T15:37:13+00:00",
+  "generated_at": "2026-12-25T22:56:31+00:00",
   "k": 10,
   "thin_max_skills": 2,
   "n_candidates": 200,
-  "index_postings": 1912,
+  "index_postings": 1918,
   "extractor_version": "2026.11.28-2",
   "methods": {
     "dice": "0.8 meaning + 0.2 Dice skill fit (current)",
@@ -11,180 +11,180 @@
     "semantic": "meaning only (baseline)"
   },
   "standin_resumes": {
-    "n_queries": 1292,
+    "n_queries": 1298,
     "rule": "every company-board posting in the index with at least 6 recognised skills",
     "weighting": "each role family weighs the same; all_queries weighs each query the same",
     "dice": {
-      "same_family_p": 0.5937,
-      "ndcg": 0.7496,
-      "thin_share": 0.0113,
-      "mean_matched": 5.3165
+      "same_family_p": 0.5886,
+      "ndcg": 0.7447,
+      "thin_share": 0.0115,
+      "mean_matched": 5.2816
     },
     "coverage": {
-      "same_family_p": 0.5243,
-      "ndcg": 0.6722,
-      "thin_share": 0.2676,
-      "mean_matched": 3.5587
+      "same_family_p": 0.5215,
+      "ndcg": 0.6689,
+      "thin_share": 0.26,
+      "mean_matched": 3.5586
     },
     "semantic": {
-      "same_family_p": 0.4982,
-      "ndcg": 0.6607,
-      "thin_share": 0.0579,
-      "mean_matched": 3.4279
+      "same_family_p": 0.4977,
+      "ndcg": 0.658,
+      "thin_share": 0.0558,
+      "mean_matched": 3.3997
     },
     "same_family_p_by_family": {
       "ai_engineering": {
-        "n": 241,
-        "dice": 0.654,
-        "coverage": 0.688,
-        "semantic": 0.585
+        "n": 246,
+        "dice": 0.67,
+        "coverage": 0.715,
+        "semantic": 0.594
       },
       "analytics_engineering": {
-        "n": 52,
-        "dice": 0.442,
-        "coverage": 0.277,
+        "n": 50,
+        "dice": 0.44,
+        "coverage": 0.274,
         "semantic": 0.308
       },
       "data_analysis": {
-        "n": 83,
-        "dice": 0.454,
-        "coverage": 0.425,
-        "semantic": 0.375
+        "n": 80,
+        "dice": 0.425,
+        "coverage": 0.421,
+        "semantic": 0.361
       },
       "data_engineering": {
-        "n": 153,
-        "dice": 0.65,
-        "coverage": 0.54,
-        "semantic": 0.548
+        "n": 147,
+        "dice": 0.637,
+        "coverage": 0.514,
+        "semantic": 0.537
       },
       "data_science": {
-        "n": 217,
-        "dice": 0.667,
-        "coverage": 0.612,
-        "semantic": 0.521
+        "n": 218,
+        "dice": 0.657,
+        "coverage": 0.59,
+        "semantic": 0.511
       },
       "ml_engineering": {
-        "n": 392,
-        "dice": 0.679,
-        "coverage": 0.588,
-        "semantic": 0.603
+        "n": 403,
+        "dice": 0.682,
+        "coverage": 0.59,
+        "semantic": 0.609
       },
       "research_science": {
         "n": 154,
-        "dice": 0.609,
-        "coverage": 0.54,
-        "semantic": 0.549
+        "dice": 0.608,
+        "coverage": 0.545,
+        "semantic": 0.564
       }
     },
     "all_queries": {
       "dice": {
         "same_family_p": 0.6367,
-        "ndcg": 0.7779,
-        "thin_share": 0.0119,
-        "mean_matched": 5.1839
+        "ndcg": 0.777,
+        "thin_share": 0.0122,
+        "mean_matched": 5.1332
       },
       "coverage": {
-        "same_family_p": 0.5763,
-        "ndcg": 0.7241,
-        "thin_share": 0.2996,
-        "mean_matched": 3.3277
+        "same_family_p": 0.5773,
+        "ndcg": 0.7264,
+        "thin_share": 0.295,
+        "mean_matched": 3.3213
       },
       "semantic": {
-        "same_family_p": 0.5461,
-        "ndcg": 0.7014,
-        "thin_share": 0.0581,
-        "mean_matched": 3.3224
+        "same_family_p": 0.5493,
+        "ndcg": 0.7034,
+        "thin_share": 0.0562,
+        "mean_matched": 3.2992
       }
     },
     "same_family_p_change": {
-      "mean": 0.0694,
+      "mean": 0.0672,
       "ci95": [
-        0.0578,
-        0.0813
+        0.0557,
+        0.0783
       ],
-      "queries_better": 640,
-      "queries_worse": 340,
+      "queries_better": 648,
+      "queries_worse": 338,
       "queries_tied": 312,
       "all_queries": {
-        "mean": 0.0604,
+        "mean": 0.0594,
         "ci95": [
-          0.0495,
-          0.072
+          0.0487,
+          0.0702
         ],
-        "queries_better": 640,
-        "queries_worse": 340,
+        "queries_better": 648,
+        "queries_worse": 338,
         "queries_tied": 312
       },
       "by_family": {
         "ai_engineering": {
-          "mean": -0.034,
+          "mean": -0.0443,
           "ci95": [
-            -0.0568,
-            -0.0124
+            -0.0679,
+            -0.0232
           ],
-          "queries_better": 75,
-          "queries_worse": 94,
-          "queries_tied": 72
+          "queries_better": 66,
+          "queries_worse": 100,
+          "queries_tied": 80
         },
         "analytics_engineering": {
-          "mean": 0.1654,
+          "mean": 0.166,
           "ci95": [
-            0.1308,
-            0.2
+            0.128,
+            0.202
           ],
           "queries_better": 40,
           "queries_worse": 2,
-          "queries_tied": 10
+          "queries_tied": 8
         },
         "data_analysis": {
-          "mean": 0.0289,
+          "mean": 0.0037,
           "ci95": [
-            -0.0133,
-            0.0711
+            -0.0325,
+            0.0425
           ],
-          "queries_better": 36,
-          "queries_worse": 25,
-          "queries_tied": 22
+          "queries_better": 33,
+          "queries_worse": 28,
+          "queries_tied": 19
         },
         "data_engineering": {
-          "mean": 0.1098,
+          "mean": 0.1231,
           "ci95": [
-            0.0791,
-            0.1405
+            0.0945,
+            0.1517
           ],
-          "queries_better": 86,
-          "queries_worse": 30,
-          "queries_tied": 37
+          "queries_better": 88,
+          "queries_worse": 23,
+          "queries_tied": 36
         },
         "data_science": {
-          "mean": 0.0553,
+          "mean": 0.0665,
           "ci95": [
-            0.0304,
-            0.0806
+            0.0426,
+            0.0927
           ],
-          "queries_better": 106,
-          "queries_worse": 64,
-          "queries_tied": 47
+          "queries_better": 114,
+          "queries_worse": 55,
+          "queries_tied": 49
         },
         "ml_engineering": {
-          "mean": 0.0911,
+          "mean": 0.0921,
           "ci95": [
-            0.0714,
-            0.1107
+            0.0729,
+            0.1114
           ],
-          "queries_better": 219,
-          "queries_worse": 85,
-          "queries_tied": 88
+          "queries_better": 227,
+          "queries_worse": 89,
+          "queries_tied": 87
         },
         "research_science": {
-          "mean": 0.0695,
+          "mean": 0.063,
           "ci95": [
-            0.0364,
-            0.1026
+            0.0325,
+            0.0935
           ],
-          "queries_better": 78,
-          "queries_worse": 40,
-          "queries_tied": 36
+          "queries_better": 80,
+          "queries_worse": 41,
+          "queries_tied": 33
         }
       }
     }
@@ -192,32 +192,32 @@
   "handwritten_resumes": {
     "n_queries": 7,
     "dice": {
-      "same_family_p": 0.7714,
-      "ndcg": 0.8907,
+      "same_family_p": 0.7571,
+      "ndcg": 0.8854,
       "thin_share": 0.0,
-      "mean_matched": 6.0429
+      "mean_matched": 6.0143
     },
     "coverage": {
       "same_family_p": 0.8,
-      "ndcg": 0.9015,
-      "thin_share": 0.1143,
-      "mean_matched": 4.7714
+      "ndcg": 0.8987,
+      "thin_share": 0.1286,
+      "mean_matched": 4.6571
     },
     "semantic": {
       "same_family_p": 0.7714,
-      "ndcg": 0.8819,
+      "ndcg": 0.8773,
       "thin_share": 0.0143,
       "mean_matched": 4.9571
     },
     "same_family_p_change": {
-      "mean": -0.0286,
+      "mean": -0.0429,
       "ci95": [
-        -0.1,
-        0.0429
+        -0.1143,
+        0.0143
       ],
-      "queries_better": 2,
+      "queries_better": 1,
       "queries_worse": 3,
-      "queries_tied": 2
+      "queries_tied": 3
     },
     "per_resume": {
       "data_engineering": {
@@ -251,10 +251,10 @@
       },
       "analytics_engineering": {
         "dice": {
-          "same_family_p": 0.8,
+          "same_family_p": 0.7,
           "thin_share": 0.0,
           "top3": [
-            "Sr. Analytics Engineer - R&D · Fivetran",
+            "Senior Analytics Engineer, R&D · Fivetran",
             "GTM Data Analytics Engineer · Together AI",
             "Senior Product Analyst · Fivetran"
           ]
@@ -264,16 +264,16 @@
           "thin_share": 0.0,
           "top3": [
             "Analytics Engineer · Braintrust",
-            "Sr. Analytics Engineer - R&D · Fivetran",
-            "Senior Data Solutions Analyst, People Analytics · Chime"
+            "Senior Data Solutions Analyst, People Analytics · Chime",
+            "Senior Analytics Engineer, R&D · Fivetran"
           ]
         },
         "semantic": {
           "same_family_p": 0.7,
           "thin_share": 0.0,
           "top3": [
-            "Sr. Analytics Engineer - R&D · Fivetran",
             "Analytics Engineer · Snowflake",
+            "Senior Analytics Engineer, R&D · Fivetran",
             "GTM Data Analytics Engineer · Together AI"
           ]
         }
@@ -284,8 +284,8 @@
           "thin_share": 0.0,
           "top3": [
             "Data Analyst- Finance · Paytm",
-            "Senior Data Analyst · MongoDB",
-            "Data Analyst · Stripe"
+            "Data Analyst · Stripe",
+            "[HelloConnect] Product Data Analyst (SQL/Python) · HelloFresh"
           ]
         },
         "coverage": {
@@ -293,8 +293,8 @@
           "thin_share": 0.1,
           "top3": [
             "Software Engineer & Data Analyst · Affiliate Group",
-            "Sustainability Data, Reporting & Automation Sr Data Analyst · Okta",
-            "Data Analyst- Finance · Paytm"
+            "Analytics Lead, Rider Memberships · Lyft",
+            "Sustainability Data, Reporting & Automation Sr Data Analyst · Okta"
           ]
         },
         "semantic": {
@@ -303,7 +303,7 @@
           "top3": [
             "Data Analyst · Stripe",
             "Data Analyst- Finance · Paytm",
-            "Senior Data Analyst · MongoDB"
+            "Senior BI Analyst (12-Month Contract) · Ripple"
           ]
         }
       },
@@ -322,8 +322,8 @@
           "thin_share": 0.0,
           "top3": [
             "Senior Product Data Scientist · Deliveroo",
-            "Data Scientist, FinEng · OpenAI",
-            "Senior Data Scientist (Economist) · Deliveroo"
+            "Senior Data Scientist (Economist) · Deliveroo",
+            "Data Scientist, Causal Inference - Offerings · Lyft"
           ]
         },
         "semantic": {
@@ -377,7 +377,7 @@
         },
         "coverage": {
           "same_family_p": 0.8,
-          "thin_share": 0.4,
+          "thin_share": 0.5,
           "top3": [
             "Applied AI Engineer, Plugins · OpenAI",
             "AI Engineer · Mastra YC'25",
