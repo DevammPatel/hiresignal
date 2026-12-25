@@ -14,14 +14,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
       - run: uv sync --python 3.12
       - name: Lint
-        run: uv run ruff check src tests app
-      - name: Unit tests (parsers, classifiers, SQL guardrails, adapters)
+        run: uv run ruff check src tests app scripts
+      - name: Unit tests (parsers, classifiers, SQL guardrails, adapters, survival, publishing)
         run: uv run pytest
       - name: Smoke-test the whole pipeline on a few live boards
         run: |
@@ -29,3 +29,21 @@ jobs:
           uv run hiresignal extract --only greenhouse --limit 5
           uv run hiresignal enrich
           uv run hiresignal build   # dbt models + data tests + unit tests + contracts
+
+  # The hosted app, rehearsed: only its own requirements, no settings, data downloaded from the published build.
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: app/requirements.txt
+      - run: |
+          uv venv --python 3.12
+          uv pip install -r app/requirements.txt pytest
+      - name: Open every page and use its main control
+        run: .venv/bin/python -m pytest tests/test_app_pages.py
+        env:
+          HIRESIGNAL_APP_SMOKE: "1"
