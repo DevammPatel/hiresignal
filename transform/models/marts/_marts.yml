@@ -144,6 +144,24 @@ models:
 
   - name: mart_market_daily
     description: Daily open stock, inflow and outflow per role family.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [day, role_family]
+
+  - name: mart_skill_weekly
+    description: Weekly share of open data & AI postings asking for each skill, per role family.
+    columns:
+      - name: share_of_postings
+        data_tests:
+          - value_between:
+              arguments:
+                min_value: 0
+                max_value: 1
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [week_start, role_family, skill_id]
 
   - name: mart_pipeline_runs
     description: Run-level operational metrics (success rate, change rate, latency).
@@ -173,6 +191,8 @@ exposures:
       - ref('mart_salary_bands')
       - ref('mart_company_hiring')
       - ref('mart_market_daily')
+      - ref('mart_skill_weekly')
+      - ref('mart_pipeline_runs')
       - ref('mart_pipeline_runs')
       - ref('dim_posting_text')
     owner:
