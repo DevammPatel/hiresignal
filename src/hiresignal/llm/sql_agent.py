@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import threading
 from dataclasses import dataclass
+from pathlib import Path
 
 import duckdb
 import pandas as pd
@@ -70,11 +71,11 @@ def validate_sql(sql: str, allowed_tables: set[str] | None = None) -> str:
     return f"select * from ({tree.sql(dialect='duckdb')}) as q limit {MAX_ROWS}"
 
 
-def readonly_connection() -> duckdb.DuckDBPyConnection:
-    con = duckdb.connect(str(config.WAREHOUSE_PATH), read_only=True,
-                         config={"enable_external_access": False, "autoload_known_extensions": False,
-                                 "autoinstall_known_extensions": False})
-    return con
+def readonly_connection(path: Path | None = None) -> duckdb.DuckDBPyConnection:
+    """The app uses this one connection for every page: DuckDB refuses a second one with other settings."""
+    return duckdb.connect(str(path or config.WAREHOUSE_PATH), read_only=True,
+                          config={"enable_external_access": False, "autoload_known_extensions": False,
+                                  "autoinstall_known_extensions": False, "memory_limit": "1GB"})
 
 
 def run_with_timeout(con: duckdb.DuckDBPyConnection, sql: str, timeout_s: float = TIMEOUT_S) -> pd.DataFrame:
@@ -114,9 +115,9 @@ class Answer:
     attempts: int = 1
 
 
-def ask(question: str, client: LLMClient | None = None) -> Answer:
+def ask(question: str, client: LLMClient | None = None, con: duckdb.DuckDBPyConnection | None = None) -> Answer:
     client = client or LLMClient(min_interval_s=0)
-    con = readonly_connection()
+    con = con or readonly_connection()
     ctx, allowed = schema_context(con)
     msgs = [{"role": "system", "content": f"You write DuckDB SQL for an analytics warehouse.\nTables:\n{ctx}\n{GUIDE}"},
             {"role": "user", "content": question}]

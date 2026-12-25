@@ -1,7 +1,8 @@
 import streamlit as st
+from hs_ui import cursor
 
 from hiresignal.llm.client import LLMClient
-from hiresignal.llm.sql_agent import UnsafeSQL, ask, readonly_connection, run_with_timeout, validate_sql
+from hiresignal.llm.sql_agent import UnsafeSQL, ask, run_with_timeout, validate_sql
 
 st.title("Ask the data")
 
@@ -20,7 +21,7 @@ if client.available:
     question = question or st.session_state.get("ex")
     if question:
         with st.spinner("Writing and checking SQL…"):
-            ans = ask(question, client)
+            ans = ask(question, client, cursor())
         if ans.sql:
             st.code(ans.sql, language="sql")
         if ans.error:
@@ -29,8 +30,9 @@ if client.available:
             st.write(ans.explanation)
             st.dataframe(ans.data, hide_index=True)
 else:
-    st.info("LLM mode is off. Add a free key to `.env` to enable it: Gemini or Groq free tiers, or a local Ollama "
-            "model (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`). The guarded SQL console below works without one.")
+    st.info("Questions in plain English are off here because no language model is connected. You can query the "
+            "same data with SQL below. Running your own copy? Set `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY` "
+            "(Gemini, Groq and Ollama have free options).")
 
 st.subheader("Guarded SQL console")
 st.caption("The same guardrails the LLM's SQL goes through. Try `drop table marts.fct_postings` or "
@@ -41,7 +43,7 @@ sql = st.text_area("SQL", height=140, value=(
 if st.button("Run", type="primary"):
     try:
         safe = validate_sql(sql)
-        st.dataframe(run_with_timeout(readonly_connection(), safe), hide_index=True)
+        st.dataframe(run_with_timeout(cursor(), safe), hide_index=True)
     except UnsafeSQL as e:
         st.error(f"Blocked by guardrails: {e}")
     except Exception as e:  # noqa: BLE001
