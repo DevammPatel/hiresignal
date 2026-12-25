@@ -19,6 +19,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from hiresignal import config
+from hiresignal.sources.base import touch_key_pattern
 
 TS = pa.timestamp("us", tz="UTC")
 
@@ -113,3 +114,14 @@ def known_hashes() -> set[str]:
         return set()
     rows = duckdb.sql(f"select distinct content_hash from read_parquet({sql_path(glob('payloads'))})").fetchall()
     return {r[0] for r in rows}
+
+
+def touch_keys(source: str, touch_field: str) -> dict[str, str]:
+    """Touch key (see `sources.base.touch_key`) -> the latest stored content hash with that content."""
+    if not has_data("payloads"):
+        return {}
+    rows = duckdb.sql(f"""
+        select md5(regexp_replace(payload_json, {sql_path(touch_key_pattern(touch_field))}, '', 'g')) as k,
+               arg_max(content_hash, run_id)
+        from read_parquet({sql_path(glob("payloads"))}) where source = '{source}' group by k""").fetchall()
+    return dict(rows)

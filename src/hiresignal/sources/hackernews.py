@@ -30,6 +30,7 @@ _LOC_HINT = re.compile(
 class HackerNewsWhoIsHiring:
     name = "hackernews"
     volatile_keys = frozenset({"points", "children"})  # replies/votes change; the job text doesn't
+    touch_field = None
 
     def latest_thread(self, client) -> dict[str, Any] | None:
         resp = client.get(

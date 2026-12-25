@@ -47,3 +47,24 @@ def test_ashby_and_lever_normalize():
 def test_hn_header_parsing():
     h = HackerNewsWhoIsHiring.parse_header("Acme AI | Senior Data Engineer | Remote (US) | $180k-$220k\nWe build...")
     assert h["company"] == "Acme AI" and h["title"] == "Senior Data Engineer" and "Remote" in h["location"]
+
+
+def test_a_touched_timestamp_is_not_a_new_version(tmp_path, monkeypatch):
+    import json
+
+    from hiresignal import config, lake
+    from hiresignal.sources.base import touch_key
+
+    def raw(title, touched):
+        return json.dumps({"id": 1, "title": title, "updated_at": touched, "content": 'Größe \\"updated_at\\"'},
+                          ensure_ascii=False, separators=(",", ":"))
+
+    monkeypatch.setattr(config, "LAKE_DIR", tmp_path)
+    rows = [dict(run_id=r, source="greenhouse", content_hash=h, payload_json=raw(t, u))
+            for r, h, t, u in (("r1", "h1", "Data Engineer", "2026-12-01"), ("r2", "h2", "Data Engineer", "2026-12-02"),
+                               ("r3", "h3", "Senior Data Engineer", "2026-12-03"))]
+    lake.write_rows("payloads", rows, "2026-12-01", "r1")
+    keys = lake.touch_keys("greenhouse", "updated_at")
+    assert keys[touch_key(raw("Data Engineer", "2026-12-09"), "updated_at")] == "h2"  # the latest identical copy
+    assert touch_key(raw("Staff Data Engineer", "2026-12-09"), "updated_at") not in keys
+    assert lake.touch_keys("lever", "updated_at") == {}

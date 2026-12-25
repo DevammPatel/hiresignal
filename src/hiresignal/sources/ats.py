@@ -32,6 +32,7 @@ def _json_or_none(resp) -> Any:
 class Greenhouse:
     name = "greenhouse"
     volatile_keys = frozenset()
+    touch_field = "updated_at"
 
     def fetch(self, client, slug: str) -> FetchResult:
         url = f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs"
@@ -84,6 +85,7 @@ class Greenhouse:
 class Lever:
     name = "lever"
     volatile_keys = frozenset()
+    touch_field = None
 
     def fetch(self, client, slug: str) -> FetchResult:
         resp = client.get(f"https://api.lever.co/v0/postings/{slug}", params={"mode": "json"})
@@ -133,6 +135,7 @@ class Lever:
 class Ashby:
     name = "ashby"
     volatile_keys = frozenset()
+    touch_field = None
 
     def fetch(self, client, slug: str) -> FetchResult:
         resp = client.get(

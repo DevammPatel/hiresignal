@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Protocol
@@ -58,6 +59,7 @@ class CanonicalPosting(BaseModel):
 class Source(Protocol):
     name: str
     volatile_keys: frozenset[str]
+    touch_field: str | None  # a timestamp the ATS bumps even when nothing in the posting changed
 
     def fetch(self, client, slug: str) -> FetchResult: ...
 
@@ -71,6 +73,16 @@ def content_hash(payload: dict[str, Any], volatile_keys: frozenset[str] = frozen
     stable = {k: v for k, v in payload.items() if k not in volatile_keys}
     blob = json.dumps(stable, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:32]
+
+
+def touch_key_pattern(field_name: str) -> str:
+    """Regex for one timestamp field in compact JSON. Same syntax in Python and DuckDB (RE2)."""
+    return f'"{field_name}":"[^"]*",?'
+
+
+def touch_key(payload_json: str, touch_field: str) -> str:
+    """Fingerprint of a stored payload without its "last touched" stamp. `lake.touch_keys` is the SQL twin."""
+    return hashlib.md5(re.sub(touch_key_pattern(touch_field), "", payload_json).encode("utf-8")).hexdigest()
 
 
 def parse_ts(value: Any) -> datetime | None:

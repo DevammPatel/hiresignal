@@ -14,7 +14,7 @@ from rich.console import Console
 from hiresignal import config, lake
 from hiresignal.http import PoliteClient
 from hiresignal.sources import SOURCES
-from hiresignal.sources.base import content_hash
+from hiresignal.sources.base import content_hash, touch_key
 
 console = Console(stderr=True)
 ECB_URL = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
@@ -44,6 +44,9 @@ def run_extract(only: set[str] | None = None, limit: int | None = None, include_
     dt = now.date().isoformat()
     boards = load_boards(only, limit)
     known = lake.known_hashes()
+    # Greenhouse bumps `updated_at` on postings nobody edited: 73% of its "changes" in December 2026. Those keep the
+    # version they already have, instead of storing the same text again and starting a fake new version.
+    untouched = {name: lake.touch_keys(name, s.touch_field) for name, s in SOURCES.items() if s.touch_field}
     console.print(f"[bold]run {run_id}[/]: {len(boards)} boards, {len(known):,} known payload versions")
 
     jobs = [(b["ats"], b["slug"], b["company_key"]) for b in boards]
@@ -68,6 +71,9 @@ def run_extract(only: set[str] | None = None, limit: int | None = None, include_
             for p in res.payloads:
                 jid = source.job_id(p)
                 h = content_hash(p, source.volatile_keys)
+                payload_json = json.dumps(p, ensure_ascii=False, separators=(",", ":"))
+                if source.touch_field and h not in known:
+                    h = untouched[src].get(touch_key(payload_json, source.touch_field), h)
                 observations.append(dict(run_id=run_id, observed_at=now, source=src, slug=res.slug,
                                          company_key=key, job_id=jid, content_hash=h))
                 if h not in known and h not in seen_this_run:
@@ -75,7 +81,7 @@ def run_extract(only: set[str] | None = None, limit: int | None = None, include_
                     n_new += 1
                     payloads.append(dict(run_id=run_id, fetched_at=now, source=src, slug=res.slug,
                                          company_key=key, job_id=jid, content_hash=h,
-                                         payload_json=json.dumps(p, ensure_ascii=False, separators=(",", ":"))))
+                                         payload_json=payload_json))
             fetch_log.append(dict(run_id=run_id, fetched_at=now, source=src, slug=res.slug, company_key=key,
                                   status=res.status, http_status=res.http_status, n_jobs=len(res.payloads),
                                   n_new_payloads=n_new, duration_ms=ms, error=res.error))
