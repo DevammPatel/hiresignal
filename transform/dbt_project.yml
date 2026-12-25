@@ -16,6 +16,8 @@ vars:
   salary_max_usd: 1500000
   # Minimum group size before a salary percentile is published (privacy + statistical stability).
   min_group_size: 5
+  # A board that answers 404 on this many runs since it last worked is treated as gone.
+  board_gone_after_runs: 3
 
 models:
   hiresignal:

@@ -12,14 +12,14 @@ models:
             expression: "valid_to is null or valid_to > valid_from"
 
   - name: int_posting_lifecycle
-    description: First/last seen, open flag and closure detection per posting.
+    description: First/last seen, open flag, closure detection and its reason per posting.
     columns:
       - name: posting_key
         data_tests: [unique, not_null]
     data_tests:
       - expression_is_true:
           arguments:
-            expression: "not (is_open and closed_detected_at is not null)"
+            expression: "is_open = (closed_detected_at is null) and is_open = (closed_reason is null)"
 
   - name: int_posting_salaries
     description: Annualised USD salary per content version with provenance (ats vs text).
@@ -64,10 +64,34 @@ unit_tests:
           - {posting_key: "gh:acme:2", source: "greenhouse", slug: "acme", company_key: "acme", job_id: "2", observed_at: "2026-11-02 00:00:00", run_id: "r2"}
       - input: ref('stg_lake__fetch_log')
         rows:
-          - {source: "greenhouse", slug: "acme", fetched_at: "2026-11-01 00:00:00", is_ok: true}
-          - {source: "greenhouse", slug: "acme", fetched_at: "2026-11-02 00:00:00", is_ok: true}
-          - {source: "greenhouse", slug: "acme", fetched_at: "2026-11-03 00:00:00", is_ok: false}
+          - {source: "greenhouse", slug: "acme", fetched_at: "2026-11-01 00:00:00", is_ok: true, status: ok}
+          - {source: "greenhouse", slug: "acme", fetched_at: "2026-11-02 00:00:00", is_ok: true, status: ok}
+          - {source: "greenhouse", slug: "acme", fetched_at: "2026-11-03 00:00:00", is_ok: false, status: error}
     expect:
       rows:
         - {posting_key: "gh:acme:1", is_open: false, closed_detected_at: "2026-11-02 00:00:00"}
         - {posting_key: "gh:acme:2", is_open: true, closed_detected_at: null}
+
+  - name: lifecycle_closes_boards_that_are_gone
+    description: "Three 404s in a row close a board's postings (as board_removed); two don't."
+    model: int_posting_lifecycle
+    overrides:
+      vars: {board_gone_after_runs: 3}
+    given:
+      - input: ref('stg_lake__observations')
+        rows:
+          - {posting_key: "gh:gone:1", source: "greenhouse", slug: "gone", company_key: "gone", job_id: "1", observed_at: "2026-11-01 00:00:00", run_id: "r1"}
+          - {posting_key: "gh:blip:1", source: "greenhouse", slug: "blip", company_key: "blip", job_id: "1", observed_at: "2026-11-01 00:00:00", run_id: "r1"}
+      - input: ref('stg_lake__fetch_log')
+        rows:
+          - {source: "greenhouse", slug: "gone", fetched_at: "2026-11-01 00:00:00", is_ok: true, status: ok}
+          - {source: "greenhouse", slug: "gone", fetched_at: "2026-11-02 00:00:00", is_ok: false, status: not_found}
+          - {source: "greenhouse", slug: "gone", fetched_at: "2026-11-03 00:00:00", is_ok: false, status: not_found}
+          - {source: "greenhouse", slug: "gone", fetched_at: "2026-11-04 00:00:00", is_ok: false, status: not_found}
+          - {source: "greenhouse", slug: "blip", fetched_at: "2026-11-01 00:00:00", is_ok: true, status: ok}
+          - {source: "greenhouse", slug: "blip", fetched_at: "2026-11-02 00:00:00", is_ok: false, status: not_found}
+          - {source: "greenhouse", slug: "blip", fetched_at: "2026-11-03 00:00:00", is_ok: false, status: not_found}
+    expect:
+      rows:
+        - {posting_key: "gh:gone:1", is_open: false, closed_detected_at: "2026-11-02 00:00:00", closed_reason: "board_removed"}
+        - {posting_key: "gh:blip:1", is_open: true, closed_detected_at: null, closed_reason: null}

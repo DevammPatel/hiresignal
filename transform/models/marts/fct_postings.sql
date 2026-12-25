@@ -49,6 +49,8 @@ joined as (
         l.last_seen_at,
         l.is_open,
         l.closed_detected_at,
+        l.closed_reason,
+        l.is_first_seen_exact,
         date_diff('day', coalesce(e.published_at, l.first_seen_at),
                   coalesce(l.closed_detected_at, l.last_seen_at))                           as days_listed,
         e.years_experience_min,
