@@ -206,3 +206,51 @@ engineering (ADR 0010, third update). Limits:
 * Handshake runs two templates. Its AI unit's About paragraph is in 44% of its titles, under the bar, so it stays.
 * Daily runs enrich only new versions, so when a company's boilerplate changes, older versions keep their reading
   until the next full re-enrich.
+
+## 0013 · Time to close: count a posting only from when we started watching it
+**Context.** The survival curves switched on by themselves once enough postings had closed, and said a data & AI
+posting stays up for a median of 274 days. That is wrong. On the first day of tracking, 1,976 data & AI postings were
+already open, some for hundreds of days. The first version treated them as if we had watched them since they were
+published. But similar postings that closed earlier had already disappeared, so only the survivors were counted (left
+truncation).
+**Decision.** Kaplan-Meier with delayed entry (`ml/survival.py`): a posting counts as "at risk" only from the age at
+which we first saw it. Curves stop where fewer than 20 postings are being watched, and carry 95% intervals. Postings
+whose whole board vanished are censored, not closed (ADR 0014).
+**Consequences.** The median is 57 days. Two checks support it. First, the 382 data & AI postings watched from their
+first days need no correction and agree with it:
+
+| Still open after | First version | Corrected | Watched from the start |
+|---|---|---|---|
+| 7 days | 98% | 91% | 91% |
+| 14 days | 97% | 83% | 86% |
+| 20 days | 95% | 76% | 78% |
+
+Second, a simulated market with a known median of 50 days, watched for 30 days, is recovered to within 5 days, while the
+first version more than doubles it (`tests/test_survival.py`). Limit: "closed" means taken down, not filled.
+
+## 0014 · What three weeks of daily runs taught the change tracking
+**Context.** Two rules that looked right on day one were not.
+* *Every byte counts as a change.* Greenhouse bumps `updated_at` on postings nobody edited. That was 28,644 of its
+  39,345 "changes" (73%) between 3 and 25 December. Each one stored a full copy and started a fake version.
+* *Never trust a failed fetch.* That is right for timeouts, but a 404 is an answer. Abnormal Security's board has been
+  gone since 5 December, and its 84 postings were still counted as open three weeks later.
+
+**Decision.** A payload that differs from a stored one only in its touch timestamp keeps the stored version's hash
+(`lake.touch_keys`). Mapping to the existing hash, rather than changing the hash formula, means no posting looks edited on
+the day of the switch. A board that answers 404 on three runs since it last worked is gone: its postings close with
+`closed_reason = 'board_removed'`, which the market and survival numbers leave out of "closed". Seven dead boards are
+switched off in the seed. Their companies stay in `dim_companies` with `is_tracked = false`.
+**Consequences.** Fake versions stored before the switch stay in the history, so `n_versions` overstates edits for
+postings from December 2026.
+
+## 0015 · The app follows the published build
+**Context.** The hosted app downloaded the warehouse once and kept it until the next restart, so it would have shown
+the same jobs for weeks. The pipeline published in three separate commits, so it could also pair a new warehouse with an
+old model. And one of the first 22 scheduled runs failed because the Hub hadn't yet registered a file it had just
+received.
+**Decision.** Publishing is one commit, retried with fresh uploads. The app checks for a new commit hourly and downloads
+each build into its own folder (`builds.py`). If the Hub is down it keeps the last one. Reading needs no settings, because
+the dataset is public. The hosted app installs its own short requirements file, pinned to the lock file, since the
+salary model is a pickle. CI rehearses exactly that: clean environment, published data, every page opened. All pages
+share one locked-down read-only connection: DuckDB refuses a second one with different settings, which broke the SQL
+console for anyone who had opened another page first.
