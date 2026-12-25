@@ -26,7 +26,8 @@ def _load(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
     return con.execute(
         """select posting_key, company_key, title, role_family, is_data_ai, seniority, region, country_code,
                   metro, workplace_type, is_remote::int as is_remote, years_experience_min, n_skills, skills,
-                  salary_mid_usd, salary_source, days_listed, closed_detected_at, is_evergreen, is_open
+                  salary_mid_usd, salary_source, days_listed, published_at, first_seen_at, last_seen_at,
+                  closed_detected_at, closed_reason, is_evergreen, is_open
            from marts.fct_postings
            where not is_duplicate and source != 'hackernews'"""
     ).df()
