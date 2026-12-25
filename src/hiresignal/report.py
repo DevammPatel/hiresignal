@@ -5,6 +5,7 @@ The report is the project's content engine: every number in it is reproducible f
 
 from __future__ import annotations
 
+import json
 from datetime import date
 
 import duckdb
@@ -16,12 +17,19 @@ import matplotlib.pyplot as plt  # noqa: E402
 from hiresignal import config  # noqa: E402
 from hiresignal.enrich.skills import load_taxonomy  # noqa: E402
 
+REPO_URL = "https://github.com/DevammPatel/hiresignal"
 BLUE, BLUE_LIGHT, BLUE_PALE = "#2a78d6", "#86b6ef", "#b7d3f6"
 INK, MUTED, GRID, SURFACE = "#0b0b0b", "#898781", "#e1e0d9", "#fcfcfb"
 FAM = {"data_engineering": "Data engineering", "analytics_engineering": "Analytics engineering",
        "data_science": "Data science", "data_analysis": "Data analysis", "ml_engineering": "ML engineering",
        "ai_engineering": "AI engineering", "research_science": "Research science",
        "other_tech_and_business": "All other roles"}
+
+
+def _mid(family: str) -> str:
+    """Family name for the middle of a sentence: "data science", but "ML engineering"."""
+    name = FAM.get(family, family)
+    return name if name[:2].isupper() else name[0].lower() + name[1:]
 
 
 def _style(ax, title: str) -> None:
@@ -85,7 +93,13 @@ def write_report(today: date | None = None) -> str:
                  where c.n_both >= 20 order by c.lift desc limit 8""")
     fam_top = q("""select role_family, skill_name, share_of_postings from marts.mart_skill_demand
                    where role_family != 'all_data_ai' and demand_rank <= 3 order by role_family, demand_rank, skill_name""")
+    week = q("""with d as (select day, sum(new_postings) n, sum(closed_postings) c
+                          from marts.mart_market_daily where is_data_ai group by day), m as (select max(day) t from d)
+                select sum(n)::int as new, sum(c)::int as closed, count(*) as runs from d, m where day > m.t - 7 and day > (select min(day) from d)""").iloc[0]
+    ttc = q("""select distinct role_family, median_days_to_close as days, n_closed from ml.survival_curves
+               where median_days_to_close is not null order by days, role_family""")
     con.close()
+    precision = json.loads((config.REPORTS_DIR / "evals" / "salary_parser.json").read_text())["precision"]
 
     assets = config.REPORTS_DIR / "assets"
     assets.mkdir(parents=True, exist_ok=True)
@@ -95,6 +109,7 @@ def write_report(today: date | None = None) -> str:
     top3 = ", ".join(f"{r.skill_name} ({r.share_of_postings:.0%})" for r in skills.head(3).itertuples())
     hi = sal[sal.role_family != "other_tech_and_business"].iloc[0]
     de = sal[sal.role_family == "data_engineering"]
+    overall, by_family = ttc[ttc.role_family == "all_data_ai"], ttc[ttc.role_family != "all_data_ai"]
     pair = pairs.iloc[0] if len(pairs) else None
     lines = [
         f"# Data & AI job market report — {today:%B %d, %Y}",
@@ -105,6 +120,13 @@ def write_report(today: date | None = None) -> str:
         "",
         f"![skills](assets/{today}-skills.png)",
         "",
+        *([] if not week.runs else [
+            "## This week",
+            f"- **{week.new:,} data & AI roles appeared** and **{week.closed:,} were taken down**.",
+            *([f"- A typical data & AI posting stays up **{overall.days.iloc[0]:.0f} days**. "
+               + "Quickest to slowest: " + ", ".join(f"{_mid(r.role_family)} ({r.days:.0f})" for r in by_family.itertuples()) + "."]
+              if len(overall) and len(by_family) else []),
+            ""]),
         "## Skills in demand (all data & AI roles)",
         "| Skill | Share of postings | Postings |", "|---|---|---|",
         *[f"| {r.skill_name} | {r.share_of_postings:.0%} | {r.n_postings:,} |" for r in skills.itertuples()],
@@ -137,15 +159,15 @@ def write_report(today: date | None = None) -> str:
         f"• Highest-paid family: {FAM.get(hi.role_family)} (median ${hi.p50_usd / 1000:,.0f}k)"
         + (f"; data engineering median: ${de.iloc[0].p50_usd / 1000:,.0f}k." if len(de) else "."),
         (f"• {pair.a} and {pair.b} show up together {pair.lift:.1f}x more often than chance." if pair is not None else ""),
-        "Method + code: <repo link>. Sample = companies on Greenhouse/Lever/Ashby, so it skews to tech scale-ups.",
+        f"Method + code: {REPO_URL}. Sample = companies on Greenhouse/Lever/Ashby, so it skews to tech scale-ups.",
         "```",
         "",
         "## Method & caveats",
-        "- Sources: public Greenhouse/Lever/Ashby job-board APIs + HN 'Who is hiring'. ~270 companies; skews to "
+        f"- Sources: public Greenhouse/Lever/Ashby job-board APIs + HN 'Who is hiring'. {int(k.n_co)} companies; skews to "
         "US tech scale-ups and AI labs (enterprises on Workday/Taleo are not covered).",
         f"- Skills: curated taxonomy ({len(load_taxonomy())} skills, regex + context rules, "
         "vendor self-mentions removed).",
-        "- Pay: ATS structured pay ranges first, else text-parsed ranges (98.8% precision vs ATS ground truth); "
+        f"- Pay: ATS structured pay ranges first, else text-parsed ranges ({precision:.1%} precision vs ATS ground truth); "
         "annualised, converted with ECB FX rates; groups under 5 postings suppressed.",
     ]
     out = config.REPORTS_DIR / f"{today}-market-report.md"
