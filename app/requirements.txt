@@ -1,0 +1,19 @@
+# Only what the hosted app needs (Streamlit Community Cloud installs this file because it sits next to
+# streamlit_app.py). The pipeline's own dependencies are in pyproject.toml. Versions match uv.lock: the salary model
+# is a pickle, so scikit-learn and numpy have to be the ones it was trained with.
+streamlit==1.67.0
+altair==6.3.0
+pandas==2.3.3
+numpy==2.5.5
+duckdb==2.0.1
+scikit-learn==1.9.1
+scipy==1.18.1
+joblib==1.6.0
+fastembed==0.9.1
+pypdf==7.2.0
+sqlglot==30.35.0
+huggingface_hub==1.33.0
+httpx==0.29.0
+pydantic==2.14.4
+tenacity==9.2.1
+python-dotenv==1.2.4
