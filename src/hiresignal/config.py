@@ -44,3 +44,6 @@ LLM_MODEL = os.getenv("LLM_MODEL", "")
 # Optional Hugging Face dataset repo used as the free, public, versioned data lake.
 HF_DATASET_REPO = os.getenv("HF_DATASET_REPO", "")
 HF_TOKEN = os.getenv("HF_TOKEN", "")
+# Where to *read* the published build from. It is public, so a fresh clone or a deployed app needs no settings at all;
+# writing still needs both HF_DATASET_REPO and HF_TOKEN.
+HF_READ_REPO = HF_DATASET_REPO or "Devamm12/hiresignal"
