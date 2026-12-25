@@ -2,7 +2,7 @@
 
 **Open job-market intelligence for data & AI roles: rebuilt daily, end to end, for $0/month.**
 
-HireSignal ingests ~30,000 live job postings a day from 270+ tech companies, models them into a tested
+HireSignal ingests ~29,000 live job postings a day from 260 tech companies, models them into a tested
 warehouse, measures its own extraction accuracy against ground truth, predicts salaries with calibrated
 uncertainty, and serves it all through an app with a resume matcher and a guarded "ask the data" assistant.
 
@@ -11,21 +11,23 @@ uncertainty, and serves it all through an app with a resume matcher and a guarde
 > (grouped-CV quantile model, conformal intervals, NMF archetypes, survival analysis) and
 > **AI engineering** (embeddings + hybrid retrieval, structured LLM extraction, text-to-SQL with guardrails, evals).
 
-<!-- After deploying, add: Live app · Open dataset · dbt docs (lineage) -->
+**[Open dataset](https://huggingface.co/datasets/Devamm12/hiresignal)** · **[Data model & lineage](https://devammpatel.github.io/hiresignal/)** · **[Weekly reports](reports/)**
+<!-- After deploying the app, add its link first. -->
 
 ## Results that are measured, not claimed
 
 | What | Result |
 |---|---|
-| Coverage | **277 boards / 268 companies / ~29.5k postings** per run, 100% board success rate |
-| Storage efficiency | Run 2 stored **8 new payloads for 29,528 postings** (content-addressed CDC) |
-| Warehouse quality | **53 dbt tests on 18 models**: 51 data tests (incl. a layer-completeness test), 2 unit tests (SCD2 revert, failed-fetch safety), plus 2 enforced contracts |
+| In production | Running daily on GitHub Actions since 2026-12-03: **21 of the first 22 scheduled runs succeeded**, 97–98% of boards answered on each run. ~29k postings per run, 37.5k tracked so far, 8.5k seen closing |
+| Change tracking | Only changed postings are stored. Live data showed **73% of Greenhouse's "changes" were just a touched timestamp**; those are now ignored |
+| Time to close | Median **57 days** for data & AI roles (36 for data engineering, 82 for research). The first version said 274: it ignored that old postings are survivors. Corrected with delayed-entry Kaplan-Meier, checked against postings watched from day one and a simulation |
+| Warehouse quality | **57 dbt tests on 19 models**: 54 data tests (incl. a layer-completeness test), 3 unit tests (SCD2 revert, failed-fetch safety, vanished boards), plus 2 enforced contracts |
 | Salary parser vs ATS ground truth | **98.8% precision / 97.9% recall** on 11k labelled postings (v3 → v4 error analysis: 93.4% → 98.8%) |
 | Salary model (unseen companies) | **17.0% median error** (14.8% on data & AI roles) vs 22.2% for a role × level lookup and 27.7% for a global median |
 | Prediction intervals | Raw 80% interval covered 62.8% → **80.0% after conformal calibration** (honest, company-split check) |
 | Skill extraction | Employer boilerplate (About us, benefits, legal: **36% of description text**) is detected per company and skipped. 6,917 postings had listed a skill only because of it; the OpenAI API ranked 10th for research scientists because Anthropic's About text cites GPT-3 |
 | Resume matcher ranking | Vague postings (≤2 listed skills) in the top 10 cut from **28.5% to 1.3%**; same-family precision@10 **51.3% → 56.5%** (95% CI +4.1 to +6.3 pts) on all 1,394 eligible job descriptions used as stand-in resumes, each role family weighted equally. Adding research vocabulary lifted research roles by **6.3 pts** on identical queries |
-| Code tests | **107 pytest tests** (parsers, title taxonomy, skills, employer boilerplate, location, adapters, SQL guardrails, matcher scoring and eval) |
+| Code tests | **117 pytest tests** (parsers, title taxonomy, skills, employer boilerplate, location, adapters, SQL guardrails, matcher, survival, publishing), plus 14 that open every app page on the published build |
 | Cost | **$0**: GitHub Actions + Hugging Face Datasets + Streamlit Community Cloud + local ONNX embeddings |
 
 ## Architecture
@@ -70,21 +72,23 @@ Daily, a GitHub Actions cron runs `pull → extract → enrich → dbt build →
 - `src/hiresignal/extract.py`, `lake.py`: polite concurrent ingestion (retries, backoff, Retry-After, per-host limits),
   Hive-partitioned Parquet, **observations + content-addressed payloads** = CDC over snapshot-only APIs.
 - `transform/models/intermediate/int_posting_versions.sql`: **SCD Type 2 via gaps-and-islands** (handles A→B→A).
-- `int_posting_lifecycle.sql`: closure detection that **only trusts successful fetches** (a 5xx never fakes closures).
+- `int_posting_lifecycle.sql`: closure detection that **only trusts successful fetches** (a 5xx never fakes closures) and
+  tells a delisted job from a board that disappeared (ADR 0014).
+- `publish.py`, `builds.py`: one atomic, retried commit per build; the app follows each new one by itself (ADR 0015).
 - `enrich/boilerplate.py`: finds each employer's **boilerplate** (lines repeated across its postings, sales roles
   included) so skills come from the job, not the About section (ADR 0012).
 - dbt: sources with freshness SLAs, generic + singular tests, **unit tests**, **enforced contracts**, exposures, lineage docs.
 
 **Analytics**
 - Marts: skill demand + salary premium, skill co-occurrence (lift/Jaccard), salary bands with grouping-set rollups and
-  small-n suppression, company hiring profiles, daily open/new/closed flows, pipeline run metrics.
-- App pages: market overview, skills, salaries, companies, pipeline health. `reports/`: auto-generated weekly report.
+  small-n suppression, company hiring profiles, daily open/new/closed flows, weekly skill shares, pipeline run metrics.
+- App pages: market overview, trends, skills, salaries, companies, latest roles, pipeline health. `reports/`: auto-generated weekly report.
 
 **Data science**
 - `ml/salary_model.py`: log-target quantile gradient boosting (p10/p50/p90), **GroupKFold by company**, baselines,
   grouped permutation importance, **conformalized quantile regression** for calibrated 80% intervals.
 - `ml/archetypes.py`: NMF on the posting × skill matrix ("roles by what they need, not what they're called").
-- `ml/survival.py`: Kaplan-Meier time-to-close with right-censoring (switches on once enough closures accumulate).
+- `ml/survival.py`: Kaplan-Meier time-to-close with **right-censoring and left truncation** (ADR 0013).
 
 **AI engineering**
 - `matching/matcher.py`: local ONNX embeddings (bge-small) stored **in DuckDB** (`FLOAT[384]` + `array_cosine_similarity`),
@@ -107,6 +111,9 @@ uv run hiresignal run          # full pipeline (~10 min on a laptop; ~1 min of i
 uv run hiresignal app          # http://localhost:8501
 uv run pytest                  # unit tests
 ```
+
+Just want to look around? Skip `run`: with no local build, `hiresignal app` downloads the latest published one. To build on
+the full history instead of starting from today, run `uv run hiresignal pull` first (no account needed).
 
 Individual stages: `hiresignal extract | fx | enrich | build | freshness | docs | train | evaluate | embed |
 evaluate-matcher | snapshot | report | llm-extract | label-sample | score-titles | pull | publish | app`.
@@ -131,9 +138,9 @@ Optional LLM features: copy `.env.example` to `.env` and point `LLM_*` at any fr
 1. Push to a **public** GitHub repo (unlimited Actions minutes for public repos).
 2. Create a Hugging Face **dataset** repo; add `HF_TOKEN` (secret) and `HF_DATASET_REPO` (variable) to the GitHub repo.
 3. Enable GitHub Pages (source: GitHub Actions) to host the dbt docs lineage site.
-4. Deploy `app/streamlit_app.py` on Streamlit Community Cloud with `HF_DATASET_REPO` set: the app downloads the latest
-   warehouse build on start.
-5. `.github/workflows/daily.yml` now runs everything every morning.
+4. Deploy `app/streamlit_app.py` on Streamlit Community Cloud (Python 3.12). It needs no settings and picks up each new
+   build within an hour. In a fork, set `HF_DATASET_REPO` to read your own dataset.
+5. `.github/workflows/daily.yml` now runs everything once a day. GitHub often starts it hours late.
 
 ## Honest limitations
 
@@ -144,7 +151,7 @@ Optional LLM features: copy `.env.example` to `.env` and point `LLM_*` at any fr
   yet scored against a hand-labelled gold set. The tooling is ready: `hiresignal label-sample` wrote 330 stratified
   titles to `reports/evals/title_gold_set.csv` (predictions hidden); fill `gold_family`, then `hiresignal score-titles`
   reports per-family precision/recall/F1 and the top confusions.
-- **Survival analysis** needs a few weeks of daily snapshots before curves are published.
+- **"Closed" means taken down**, not filled. Time-to-close is measured on three weeks of history so far, so it will move.
 - **The matcher can't credit skills a posting doesn't name.** OpenAI and Anthropic write their AI-engineering postings
   as prose (about 4 recognised skills each, against 8.6 elsewhere), and the matcher deliberately gives skill-light
   postings less credit. For AI-engineering resumes it therefore trails its first version by 8 points; without those two
@@ -155,7 +162,7 @@ Optional LLM features: copy `.env.example` to `.env` and point `LLM_*` at any fr
 
 See [`docs/decisions.md`](docs/decisions.md): why official APIs instead of scraping, why CDC instead of snapshots,
 why DuckDB + Parquet instead of a cloud warehouse, why grouped CV, why rules first and LLMs second, why skills skip
-employer boilerplate.
+employer boilerplate, why the first time-to-close number was almost five times too high.
 
 ## Repository layout
 
@@ -164,7 +171,7 @@ src/hiresignal/   sources/ (ATS + HN adapters) · extract.py · lake.py · enric
                   ml/ (salary model, archetypes, survival) · matching/ · llm/ (client, extraction, sql agent)
                   evals/ · report.py · publish.py · cli.py
 transform/        dbt project: seeds (companies, skill taxonomy) · staging · intermediate · marts · tests
-app/              Streamlit app (7 pages)
+app/              Streamlit app (9 pages)
 reports/          generated market reports + evaluation results (committed, small)
 scripts/          discover_boards.py: how the 277 boards were found (probe ~500 candidates x 3 ATS)
 tests/            pytest suite
