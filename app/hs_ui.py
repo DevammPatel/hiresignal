@@ -7,6 +7,7 @@ ranked categories, a single-hue range plot for salary bands, tooltips on every m
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import altair as alt
@@ -14,9 +15,16 @@ import duckdb
 import pandas as pd
 import streamlit as st
 
-from hiresignal import config
+try:
+    import hiresignal  # noqa: F401
+except ModuleNotFoundError:  # hosted app: dependencies are installed, the package itself isn't
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from hiresignal import builds  # noqa: E402
+from hiresignal.llm.sql_agent import readonly_connection  # noqa: E402
 
 BLUE, BLUE_MID, BLUE_LIGHT, BLUE_PALE = "#2a78d6", "#5598e7", "#86b6ef", "#b7d3f6"
+ORANGE = "#eb6834"  # only for "closed" next to "new"; the two also point in opposite directions
 
 FAMILY_LABELS = {
     "all_data_ai": "All data & AI roles",
@@ -37,37 +45,46 @@ def fam(x: str) -> str:
     return FAMILY_LABELS.get(x, str(x).replace("_", " ").capitalize())
 
 
-def ensure_warehouse() -> None:
-    """Locally the pipeline builds the warehouse; in the cloud we pull the latest build from HF Hub."""
-    if config.WAREHOUSE_PATH.exists():
-        return
-    if config.HF_DATASET_REPO:
-        from huggingface_hub import hf_hub_download
-
-        with st.spinner("Downloading the latest warehouse build..."):
-            for remote, local in (("warehouse/hiresignal.duckdb", config.WAREHOUSE_PATH),
-                                  ("artifacts/salary_model.joblib", config.ARTIFACTS_DIR / "salary_model.joblib")):
-                p = hf_hub_download(config.HF_DATASET_REPO, remote, repo_type="dataset", token=config.HF_TOKEN or None)
-                local.parent.mkdir(parents=True, exist_ok=True)
-                Path(local).write_bytes(Path(p).read_bytes())
-        return
-    st.error("No warehouse found. Run the pipeline first:  `uv run hiresignal run`")
-    st.stop()
+@st.cache_resource(ttl=3600, show_spinner="Loading the latest data…")
+def build() -> builds.Build:
+    """Re-checked hourly, so the app picks up each day's new build without a restart."""
+    try:
+        return builds.current()
+    except Exception as e:  # noqa: BLE001 - offline and nothing downloaded yet
+        st.error(f"Couldn't load the data ({type(e).__name__}). Try again in a minute, or build it locally with "
+                 "`uv run hiresignal run`.")
+        st.stop()
 
 
-@st.cache_resource
-def _con() -> duckdb.DuckDBPyConnection:
-    ensure_warehouse()
-    return duckdb.connect(str(config.WAREHOUSE_PATH), read_only=True)
+@st.cache_resource(max_entries=2, show_spinner=False)
+def _con(revision: str, path: str) -> duckdb.DuckDBPyConnection:
+    return readonly_connection(Path(path))
 
 
 def cursor() -> duckdb.DuckDBPyConnection:
-    return _con().cursor()  # one cursor per call = thread-safe under Streamlit's threads
+    b = build()
+    return _con(b.revision, str(b.warehouse)).cursor()  # one cursor per call = thread-safe under Streamlit's threads
 
 
-@st.cache_data(ttl=900, show_spinner=False)
-def q(sql: str, params: tuple | None = None) -> pd.DataFrame:
+@st.cache_data(ttl=3600, max_entries=500, show_spinner=False)
+def _q(revision: str, sql: str, params: tuple | None) -> pd.DataFrame:
     return cursor().execute(sql, list(params or ())).df()
+
+
+def q(sql: str, params: tuple | None = None) -> pd.DataFrame:
+    return _q(build().revision, sql, params)
+
+
+def has_column(table: str, column: str) -> bool:
+    """New pages can go live before the first build that has their tables."""
+    schema, name = table.split(".")
+    return not q("select 1 from information_schema.columns where table_schema = ? and table_name = ? "
+                 "and column_name = ?", (schema, name, column)).empty
+
+
+def needs_next_build() -> None:
+    st.info("This page fills in after the next daily build.")
+    st.stop()
 
 
 def read_json(path: Path) -> dict:
@@ -127,7 +144,7 @@ def salary_ranges(df: pd.DataFrame, label: str, *, height: int | None = None,
 
 def caveat() -> None:
     st.caption(
-        "Sample: ~270 tech companies that publish jobs via Greenhouse, Lever or Ashby, plus Hacker News "
+        "Sample: ~260 tech companies that publish jobs via Greenhouse, Lever or Ashby, plus Hacker News "
         "'Who is hiring'. It over-represents US scale-ups and AI labs and under-represents enterprises "
         "using Workday/Taleo, so read numbers as *this* segment of the market, not all jobs."
     )

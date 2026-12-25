@@ -1,6 +1,6 @@
 import pandas as pd
 import streamlit as st
-from hs_ui import pct, q, read_json
+from hs_ui import build, pct, q, read_json
 
 from hiresignal import config
 
@@ -20,7 +20,7 @@ st.dataframe(runs, hide_index=True, column_config={
     "change_rate": st.column_config.NumberColumn("Change rate", format="percent")})
 
 st.subheader("dbt build: models, data tests, unit tests, contracts")
-rr = read_json(config.DBT_DIR / "target" / "run_results.json")
+rr = read_json(build().run_results)
 if rr:
     res = pd.DataFrame([{"node": r["unique_id"].split(".", 2)[-1], "type": r["unique_id"].split(".")[0],
                          "status": r["status"], "seconds": round(r.get("execution_time", 0), 2),
@@ -40,7 +40,7 @@ if rr:
     st.dataframe(res.sort_values(["status", "type"]), hide_index=True, height=260)
 
 st.subheader("Extractor accuracy (measured, not assumed)")
-ev = read_json(config.REPORTS_DIR / "evals" / "salary_parser.json")
+ev = read_json(build().evals / "salary_parser.json")
 if ev:
     c = st.columns(3)
     c[0].metric("Salary parser precision", pct(ev["precision"]), border=True)

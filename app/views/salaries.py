@@ -1,9 +1,7 @@
 import joblib
 import pandas as pd
 import streamlit as st
-from hs_ui import DATA_FAMILIES, SENIORITY, caveat, fam, money, q, read_json, salary_ranges
-
-from hiresignal import config
+from hs_ui import DATA_FAMILIES, SENIORITY, build, caveat, fam, money, q, read_json, salary_ranges
 
 st.title("Salaries")
 
@@ -30,7 +28,7 @@ else:
 
 st.divider()
 st.subheader("Estimate a salary")
-summary = read_json(config.REPORTS_DIR / "evals" / "ml_summary.json").get("salary_model", {})
+summary = read_json(build().evals / "ml_summary.json").get("salary_model", {})
 m = summary.get("model", {})
 if m:
     st.caption(
@@ -41,13 +39,13 @@ if m:
     )
 
 
-@st.cache_resource
-def model():
-    return joblib.load(config.ARTIFACTS_DIR / "salary_model.joblib")
+@st.cache_resource(max_entries=2)
+def model(path: str, revision: str):
+    return joblib.load(path)
 
 
 try:
-    mdl = model()
+    mdl = model(str(build().model), build().revision)
 except FileNotFoundError:
     st.warning("Model not trained yet: run `uv run hiresignal train`.")
     st.stop()
