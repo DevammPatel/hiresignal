@@ -123,7 +123,7 @@ def ask(question: str, client: LLMClient | None = None, con: duckdb.DuckDBPyConn
             {"role": "user", "content": question}]
     last_err = None
     for attempt in (1, 2):
-        out = client.chat(msgs, json_mode=True)
+        out = client.chat(msgs, json_mode=True, max_tokens=4000)  # reasoning models spend tokens before answering
         try:
             import json
 

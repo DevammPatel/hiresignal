@@ -28,11 +28,12 @@ class LLMNotConfigured(RuntimeError):
 
 class LLMClient:
     def __init__(self, base_url: str | None = None, api_key: str | None = None, model: str | None = None,
-                 min_interval_s: float = 4.0):
+                 min_interval_s: float = 4.0, attempts: int = 4):
         self.base_url = (base_url or config.LLM_BASE_URL).rstrip("/")
         self.api_key = api_key or config.LLM_API_KEY
         self.model = model or config.LLM_MODEL
         self.min_interval_s = min_interval_s  # stay under free-tier requests-per-minute caps
+        self.attempts = attempts  # batch jobs can wait out a rate limit; someone looking at a page can't
         self._last = 0.0
         self.usage = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "latency_s": 0.0}
 
@@ -52,9 +53,9 @@ class LLMClient:
             body["response_format"] = {"type": "json_object"}
         headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
         t0 = time.time()
-        for attempt in range(4):
+        for attempt in range(self.attempts):
             resp = httpx.post(f"{self.base_url}/chat/completions", json=body, headers=headers, timeout=90)
-            if resp.status_code not in (429, 500, 502, 503):
+            if resp.status_code not in (429, 500, 502, 503) or attempt == self.attempts - 1:
                 break
             time.sleep(2 ** attempt * 5)  # free tiers 429 a lot; back off generously
         self._last = time.time()
@@ -65,7 +66,7 @@ class LLMClient:
         self.usage["prompt_tokens"] += u.get("prompt_tokens", 0)
         self.usage["completion_tokens"] += u.get("completion_tokens", 0)
         self.usage["latency_s"] += time.time() - t0
-        return data["choices"][0]["message"]["content"]
+        return data["choices"][0]["message"].get("content") or ""
 
     def structured(self, messages: list[dict], schema: type[T], retries: int = 1) -> T:
         """JSON-mode call validated by Pydantic; on a validation error the model gets one chance to
@@ -81,6 +82,16 @@ class LLMClient:
                 msgs += [{"role": "assistant", "content": raw},
                          {"role": "user", "content": f"That JSON was invalid: {str(exc)[:500]}. Return corrected JSON only."}]
         raise RuntimeError("unreachable")
+
+
+def explain_failure(exc: httpx.HTTPError) -> str:
+    """What went wrong, for the person on the page and for whoever set the key. Never includes the request itself."""
+    status = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
+    if status == 429:
+        return "The free limit for questions is used up for now. Try again later, or use the SQL box below."
+    if status in (400, 401, 403, 404):
+        return f"The AI service turned the request down (error {status}). Its key or model name needs checking."
+    return "The AI service isn't answering right now. Try again in a minute, or use the SQL box below."
 
 
 def _strip_fences(s: str) -> str:
