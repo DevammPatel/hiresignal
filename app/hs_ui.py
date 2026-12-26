@@ -134,7 +134,7 @@ def salary_ranges(df: pd.DataFrame, label: str, *, height: int | None = None,
     base = alt.Chart(df, height=h).encode(
         y=alt.Y(f"{label}:N", sort=sort, title=None, axis=alt.Axis(labelLimit=260, labelOverlap=False, labelFontSize=12)))
     whisker = base.mark_rule(color=BLUE_PALE, strokeWidth=2).encode(
-        x=alt.X("p10_usd:Q", title="Annual salary (USD)", axis=alt.Axis(format="$,.0s", tickCount=6)),
+        x=alt.X("p10_usd:Q", title="Annual salary (USD)", axis=alt.Axis(format="$~s", tickCount=6)),
         x2="p90_usd:Q", tooltip=tip)
     band = base.mark_rule(color=BLUE_LIGHT, strokeWidth=10, strokeCap="round").encode(
         x="p25_usd:Q", x2="p75_usd:Q", tooltip=tip)
