@@ -6,6 +6,7 @@ ranked categories, a single-hue range plot for salary bands, tooltips on every m
 
 from __future__ import annotations
 
+import io
 import json
 import sys
 from pathlib import Path
@@ -140,6 +141,28 @@ def salary_ranges(df: pd.DataFrame, label: str, *, height: int | None = None,
     mid = base.mark_point(color=BLUE, filled=True, size=110, opacity=1, stroke="white", strokeWidth=2).encode(
         x="p50_usd:Q", tooltip=tip)
     return whisker + band + mid
+
+
+def resume_input(height: int) -> str:
+    """Upload or paste. A resume entered on the home page is still there on the matcher page."""
+    up = st.file_uploader("Upload your resume (PDF or .txt)", type=["pdf", "txt"], max_upload_size=10)
+    text = st.session_state.get("resume", "")
+    if up is not None and up.name.lower().endswith(".pdf"):
+        from pypdf import PdfReader
+
+        text = "\n".join(page.extract_text() or "" for page in PdfReader(io.BytesIO(up.getvalue())).pages)
+    elif up is not None:
+        text = up.getvalue().decode("utf-8", errors="ignore")
+    return st.text_area("…or paste it", value=text, height=height,
+                        placeholder="Data Engineer with 3 years of experience in Python, SQL, Airflow, dbt, Snowflake…")
+
+
+def long_enough(resume: str) -> bool:
+    """The match buttons stay clickable: a greyed-out one only wakes up after clicking elsewhere on the page."""
+    if len(resume.strip()) >= 40:
+        return True
+    st.warning("Upload your resume or paste a few lines about your experience first.")
+    return False
 
 
 def caveat() -> None:
