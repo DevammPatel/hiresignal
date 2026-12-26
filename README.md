@@ -1,36 +1,66 @@
 # HireSignal
 
-**Open job-market intelligence for data & AI roles: rebuilt daily, end to end, for $0/month.**
+**Find out which data and AI jobs fit you, what they pay, and what to learn next.**
+Updated daily from the job boards of 260 tech companies. Free, no sign-up.
 
-HireSignal ingests ~29,000 live job postings a day from 260 tech companies, models them into a tested
-warehouse, measures its own extraction accuracy against ground truth, predicts salaries with calibrated
-uncertainty, and serves it all through an app with a resume matcher and a guarded "ask the data" assistant.
+<!-- After deploying the app, add its link first. -->
+**[Weekly market reports](reports/)** · **[Open dataset](https://huggingface.co/datasets/Devamm12/hiresignal)** · **[Data model](https://devammpatel.github.io/hiresignal/)** · **[Run it yourself](#quickstart)**
+
+![HireSignal home page: match your resume, see the market for your role and the newest openings](docs/images/home.png)
+
+## What you can do with it
+
+| You want to know | HireSignal shows you | Page |
+|---|---|---|
+| **Which jobs fit me?** | Your 25 best matches from your resume, with the skills you have and the ones you're missing | Resume matcher |
+| **What's new?** | Every open data & AI role, newest first, with filters and links to apply | Latest roles |
+| **What should I learn?** | The skills employers ask for, which go together, and which come with higher pay | Skills |
+| **What should I be paid?** | Real pay ranges by role, level and region, plus an estimate for your own profile | Salaries |
+| **How fast should I apply?** | How long postings stay up before they're taken down | Trends |
+
+![Resume matcher: matches for a sample data engineer, with pay, missing skills and links to apply](docs/images/matches.png)
+
+A job site shows you one posting at a time. HireSignal also shows the whole market behind it, and where you fit in.
+
+**What it says right now** (25 December 2026):
+
+- **1,918 data & AI roles are open.** AI engineering has the most (514), ahead of ML engineering (488) and data
+  science (297).
+- **Python is in 66% of them**, and AI agents already in 36%, ahead of SQL (32%). For data analysts it's the other way
+  round: SQL (81%) well before Python (54%).
+- **Data engineering jobs go fastest**: half are taken down within about 37 days, against 82 for research roles.
+- **Entry-level roles are rare**: 100 of the 1,918 are junior or intern positions.
+
+These are mostly US tech scale-ups and AI labs, not the whole job market ([limitations](#honest-limitations)).
+
+## How it's built
+
+Behind the app is a production data system that runs by itself every day for $0 a month. It collects ~29,000 live
+postings, models them in a tested warehouse, checks its own accuracy against ground truth, predicts salaries with
+calibrated uncertainty, and ranks jobs with embeddings.
 
 > One project, four job descriptions: **data engineering** (incremental CDC lake, SCD2, dbt with
 > tests/contracts/unit tests), **analytics** (marts, dashboards, weekly report), **data science**
 > (grouped-CV quantile model, conformal intervals, NMF archetypes, survival analysis) and
 > **AI engineering** (embeddings + hybrid retrieval, structured LLM extraction, text-to-SQL with guardrails, evals).
 
-**[Open dataset](https://huggingface.co/datasets/Devamm12/hiresignal)** · **[Data model & lineage](https://devammpatel.github.io/hiresignal/)** · **[Weekly reports](reports/)**
-<!-- After deploying the app, add its link first. -->
-
-## Results that are measured, not claimed
+### Results that are measured, not claimed
 
 | What | Result |
 |---|---|
 | In production | Running daily on GitHub Actions since 2026-12-03: **21 of the first 22 scheduled runs succeeded**, 97–98% of boards answered on each run. ~29k postings per run, 37.5k tracked so far, 8.5k seen closing |
 | Change tracking | Only changed postings are stored. Live data showed **73% of Greenhouse's "changes" were just a touched timestamp**; those are now ignored |
-| Time to close | Median **57 days** for data & AI roles (36 for data engineering, 82 for research). The first version said 274: it ignored that old postings are survivors. Corrected with delayed-entry Kaplan-Meier, checked against postings watched from day one and a simulation |
+| Time to close | Median **57 days** for data & AI roles (37 for data engineering, 82 for research). The first version said 274: it ignored that old postings are survivors. Corrected with delayed-entry Kaplan-Meier, checked against postings watched from day one and a simulation |
 | Warehouse quality | **57 dbt tests on 19 models**: 54 data tests (incl. a layer-completeness test), 3 unit tests (SCD2 revert, failed-fetch safety, vanished boards), plus 2 enforced contracts |
 | Salary parser vs ATS ground truth | **98.8% precision / 97.9% recall** on 11k labelled postings (v3 → v4 error analysis: 93.4% → 98.8%) |
 | Salary model (unseen companies) | **17.0% median error** (14.8% on data & AI roles) vs 22.2% for a role × level lookup and 27.7% for a global median |
 | Prediction intervals | Raw 80% interval covered 62.8% → **80.0% after conformal calibration** (honest, company-split check) |
 | Skill extraction | Employer boilerplate (About us, benefits, legal: **36% of description text**) is detected per company and skipped. 6,917 postings had listed a skill only because of it; the OpenAI API ranked 10th for research scientists because Anthropic's About text cites GPT-3 |
 | Resume matcher ranking | Vague postings (≤2 listed skills) in the top 10 cut from **28.5% to 1.3%**; same-family precision@10 **51.3% → 56.5%** (95% CI +4.1 to +6.3 pts) on all 1,394 eligible job descriptions used as stand-in resumes, each role family weighted equally. Adding research vocabulary lifted research roles by **6.3 pts** on identical queries |
-| Code tests | **117 pytest tests** (parsers, title taxonomy, skills, employer boilerplate, location, adapters, SQL guardrails, matcher, survival, publishing), plus 14 that open every app page on the published build |
+| Code tests | **117 pytest tests** (parsers, title taxonomy, skills, employer boilerplate, location, adapters, SQL guardrails, matcher, survival, publishing), plus 17 that open every app page and use it on the published build |
 | Cost | **$0**: GitHub Actions + Hugging Face Datasets + Streamlit Community Cloud + local ONNX embeddings |
 
-## Architecture
+### Architecture
 
 ```mermaid
 flowchart LR
@@ -66,7 +96,7 @@ flowchart LR
 
 Daily, a GitHub Actions cron runs `pull → extract → enrich → dbt build → train → evaluate → embed → evaluate-matcher → report → publish`.
 
-## What each role will find here
+### What each role will find here
 
 **Data engineering**
 - `src/hiresignal/extract.py`, `lake.py`: polite concurrent ingestion (retries, backoff, Retry-After, per-host limits),
@@ -82,7 +112,7 @@ Daily, a GitHub Actions cron runs `pull → extract → enrich → dbt build →
 **Analytics**
 - Marts: skill demand + salary premium, skill co-occurrence (lift/Jaccard), salary bands with grouping-set rollups and
   small-n suppression, company hiring profiles, daily open/new/closed flows, weekly skill shares, pipeline run metrics.
-- App pages: market overview, trends, skills, salaries, companies, latest roles, pipeline health. `reports/`: auto-generated weekly report.
+- App pages: home, market overview, trends, skills, salaries, companies, latest roles, pipeline health. `reports/`: auto-generated weekly report.
 
 **Data science**
 - `ml/salary_model.py`: log-target quantile gradient boosting (p10/p50/p90), **GroupKFold by company**, baselines,
@@ -171,7 +201,7 @@ src/hiresignal/   sources/ (ATS + HN adapters) · extract.py · lake.py · enric
                   ml/ (salary model, archetypes, survival) · matching/ · llm/ (client, extraction, sql agent)
                   evals/ · report.py · publish.py · cli.py
 transform/        dbt project: seeds (companies, skill taxonomy) · staging · intermediate · marts · tests
-app/              Streamlit app (9 pages)
+app/              Streamlit app (10 pages)
 reports/          generated market reports + evaluation results (committed, small)
 scripts/          discover_boards.py: how the 277 boards were found (probe ~500 candidates x 3 ATS)
 tests/            pytest suite
