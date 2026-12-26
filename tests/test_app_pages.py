@@ -115,6 +115,22 @@ def test_ai_service_trouble_is_explained_without_a_traceback(app, llm, status, s
     assert len(app.dataframe) == 1  # the SQL console still works
 
 
+def test_a_slow_ai_service_is_given_up_on(app, llm, monkeypatch):
+    import httpx
+
+    limits = []
+
+    def hang(url, timeout, **_):
+        limits.append(timeout)
+        raise httpx.ReadTimeout("too slow")
+
+    monkeypatch.setattr(httpx, "post", hang)
+    app.switch_page("views/ask.py").run()
+    app.text_input[0].set_value("Question nobody answers").run()
+    assert not app.exception and "too long" in app.warning[0].value
+    assert limits == [30]  # one wait, not a retry on top
+
+
 def test_matcher_ranks_real_jobs(app):
     app.switch_page("views/matcher.py").run()
     app.text_area[0].set_value(RESUME).run()

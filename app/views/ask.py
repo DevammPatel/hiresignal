@@ -7,7 +7,7 @@ from hiresignal.llm.sql_agent import UnsafeSQL, ask, run_with_timeout, validate_
 
 st.title("Ask the data")
 
-client = LLMClient(min_interval_s=0, attempts=2)
+client = LLMClient(min_interval_s=0, attempts=2, timeout_s=30)
 
 
 @st.cache_data(ttl=3600, max_entries=200, show_spinner="Writing and checking SQL…")
