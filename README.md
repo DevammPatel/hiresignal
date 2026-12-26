@@ -56,7 +56,7 @@ calibrated uncertainty, and ranks jobs with embeddings.
 | Prediction intervals | Raw 80% interval covered 62.8% → **80.0% after conformal calibration** (honest, company-split check) |
 | Skill extraction | Employer boilerplate (About us, benefits, legal: **36% of description text**) is detected per company and skipped. 6,917 postings had listed a skill only because of it; the OpenAI API ranked 10th for research scientists because Anthropic's About text cites GPT-3 |
 | Resume matcher ranking | Vague postings (≤2 listed skills) in the top 10 cut from **28.5% to 1.3%**; same-family precision@10 **51.3% → 56.5%** (95% CI +4.1 to +6.3 pts) on all 1,394 eligible job descriptions used as stand-in resumes, each role family weighted equally. Adding research vocabulary lifted research roles by **6.3 pts** on identical queries |
-| Code tests | **117 pytest tests** (parsers, title taxonomy, skills, employer boilerplate, location, adapters, SQL guardrails, matcher, survival, publishing), plus 22 that open every app page and use it on the published build |
+| Code tests | **117 pytest tests** (parsers, title taxonomy, skills, employer boilerplate, location, adapters, SQL guardrails, matcher, survival, publishing), plus 23 that open every app page and use it on the published build |
 | Cost | **$0**: GitHub Actions + Hugging Face Datasets + Streamlit Community Cloud + local ONNX embeddings |
 
 ### Architecture

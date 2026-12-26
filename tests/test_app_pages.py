@@ -80,6 +80,16 @@ def llm(monkeypatch):
     return state
 
 
+def test_a_push_replaces_code_the_running_app_already_loaded(app, monkeypatch):
+    """The host updates the files under a running app. Streamlit reloads pages, but not what they import from src."""
+    import hiresignal.llm.client as loaded_before_the_push
+
+    monkeypatch.delattr(loaded_before_the_push, "explain_failure")
+    monkeypatch.setenv("HIRESIGNAL_APP_CODE", "before the push")
+    app.switch_page("views/ask.py").run()
+    assert not app.exception, app.exception
+
+
 def test_question_is_answered_and_asked_only_once(app, llm):
     app.switch_page("views/ask.py").run()
     app.text_input[0].set_value("How many postings are there?").run()
