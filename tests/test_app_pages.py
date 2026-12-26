@@ -55,6 +55,56 @@ def test_sql_console_runs_after_visiting_another_page(app):
     assert "Blocked by guardrails" in app.error[0].value
 
 
+@pytest.fixture
+def llm(monkeypatch):
+    """A stand-in AI service: the test sets what it replies, and counts how often it is asked."""
+    import httpx
+    import streamlit as st
+
+    from hiresignal import config
+
+    state = {"status": 200, "sql": "select count(*) as n from marts.fct_postings", "calls": 0}
+
+    def post(url, json, **_):
+        import json as j
+
+        state["calls"] += 1
+        reply = {"choices": [{"message": {"content": j.dumps({"sql": state["sql"], "explanation": "All postings."})}}]}
+        return httpx.Response(state["status"], json=reply, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    for name, value in {"LLM_BASE_URL": "http://llm.test", "LLM_MODEL": "stand-in", "LLM_API_KEY": "not-a-key"}.items():
+        monkeypatch.setattr(config, name, value)
+    st.cache_data.clear()
+    return state
+
+
+def test_question_is_answered_and_asked_only_once(app, llm):
+    app.switch_page("views/ask.py").run()
+    app.text_input[0].set_value("How many postings are there?").run()
+    assert not app.exception and app.dataframe[0].value.n.iloc[0] > 1000
+    app.button[0].click().run()  # the SQL console underneath reruns the whole page
+    assert llm["calls"] == 1
+
+
+def test_model_cannot_get_past_the_guardrails(app, llm):
+    llm["sql"] = "drop table marts.fct_postings"
+    app.switch_page("views/ask.py").run()
+    app.text_input[0].set_value("Delete everything").run()
+    assert "blocked" in app.error[0].value and not app.dataframe
+
+
+@pytest.mark.parametrize(("status", "says"), [(429, "free limit"), (401, "key or model name"), (503, "isn't answering")])
+def test_ai_service_trouble_is_explained_without_a_traceback(app, llm, status, says):
+    llm["status"] = status
+    app.switch_page("views/ask.py").run()
+    app.text_input[0].set_value(f"Question during a {status}").run()
+    assert not app.exception and says in app.warning[0].value and "not-a-key" not in app.warning[0].value
+    app.button[0].click().run()
+    assert len(app.dataframe) == 1  # the SQL console still works
+
+
 def test_matcher_ranks_real_jobs(app):
     app.switch_page("views/matcher.py").run()
     app.text_area[0].set_value(RESUME).run()
