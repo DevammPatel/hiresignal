@@ -64,6 +64,25 @@ def test_matcher_ranks_real_jobs(app):
     assert len(top) == 25 and top.title.head(10).str.contains("Data|Analytics", regex=True).sum() >= 7
 
 
+def test_home_page_sends_a_resume_straight_to_its_matches(app):
+    assert app.title[0].value.startswith("Find the data & AI job")
+    app.button[0].click().run()
+    assert app.warning and app.title[0].value.startswith("Find the")  # nothing pasted yet: say so and stay
+    app.text_area[0].set_value(RESUME)
+    app.button[0].click().run()
+    assert not app.exception, app.exception
+    assert app.title[0].value == "Resume matcher" and app.text_area[0].value == RESUME
+    assert len(app.dataframe[0].value) == 25
+
+
+def test_home_page_role_choice_changes_it_and_carries_over(app):
+    everything = app.metric[0].value
+    app.button_group[0].set_value("data_engineering").run()
+    assert not app.exception and app.metric[0].value != everything
+    app.switch_page("views/jobs.py").run()
+    assert app.multiselect[0].value == ["data_engineering"]
+
+
 def test_salary_estimate_is_ordered(app):
     app.switch_page("views/salaries.py").run()
     app.button[0].click().run()
