@@ -3,10 +3,9 @@
 **Find out which data and AI jobs fit you, what they pay, and what to learn next.**
 Updated daily from the job boards of 260 tech companies. Free, no sign-up.
 
-<!-- After deploying the app, add its link first. -->
-**[Weekly market reports](reports/)** · **[Open dataset](https://huggingface.co/datasets/Devamm12/hiresignal)** · **[Data model](https://devammpatel.github.io/hiresignal/)** · **[Run it yourself](#quickstart)**
+**[Open the app](https://hiresignal-dp.streamlit.app/)** · **[Weekly market reports](reports/)** · **[Open dataset](https://huggingface.co/datasets/Devamm12/hiresignal)** · **[Data model](https://devammpatel.github.io/hiresignal/)** · **[Run it yourself](#quickstart)**
 
-![HireSignal home page: match your resume, see the market for your role and the newest openings](docs/images/home.png)
+[![HireSignal home page: match your resume, see the market for your role and the newest openings](docs/images/home.png)](https://hiresignal-dp.streamlit.app/)
 
 ## What you can do with it
 
