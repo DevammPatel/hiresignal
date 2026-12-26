@@ -14,13 +14,13 @@ k = q("""
 """).iloc[0]
 
 c = st.columns(5)
-c[0].metric("Open postings tracked", f"{k.n_open:,}", border=True)
+c[0].metric("All open jobs", f"{k.n_open:,}", border=True)
 c[1].metric("Companies", f"{k.n_companies:,}", border=True)
-c[2].metric("Data & AI postings", f"{k.n_data_ai:,}", help="7 role families: data eng, analytics eng, "
+c[2].metric("Data & AI jobs", f"{k.n_data_ai:,}", help="7 role families: data eng, analytics eng, "
             "data science, data analysis, ML eng, AI eng, research science", border=True)
-c[3].metric("Median data & AI pay", money(k.med_sal), help=f"{pct(k.sal_cov)} of data & AI postings disclose pay",
+c[3].metric("Typical pay", money(k.med_sal), help=f"Median for data & AI jobs. {pct(k.sal_cov)} of data & AI postings disclose pay",
             border=True)
-c[4].metric("Remote data & AI", pct(k.remote_share), border=True)
+c[4].metric("Remote", pct(k.remote_share), border=True)
 st.caption(f"Last refreshed {k.last_seen:%Y-%m-%d %H:%M} UTC")
 
 left, right = st.columns(2, gap="large")

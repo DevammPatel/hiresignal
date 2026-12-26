@@ -9,12 +9,12 @@ st.title("Pipeline health")
 runs = q("select * from marts.mart_pipeline_runs order by run_at desc")
 last = runs.iloc[0]
 c = st.columns(5)
-c[0].metric("Last run", f"{last.run_at:%b %d %H:%M} UTC", border=True)
-c[1].metric("Boards fetched OK", f"{last.boards_ok}/{last.boards_attempted}", border=True)
-c[2].metric("Postings observed", f"{int(last.postings_observed):,}", border=True)
-c[3].metric("New/changed payloads", f"{int(last.new_or_changed_payloads):,}",
+c[0].metric("Last run", f"{last.run_at:%b %d}", help=f"{last.run_at:%H:%M} UTC", border=True)
+c[1].metric("Boards OK", f"{last.board_success_rate:.1%}", help=f"{last.boards_ok} of {last.boards_attempted} job boards answered", border=True)
+c[2].metric("Jobs seen", f"{int(last.postings_observed):,}", border=True)
+c[3].metric("New or edited", f"{int(last.new_or_changed_payloads):,}",
             help="Only changed content is stored (content-addressed change data capture)", border=True)
-c[4].metric("p95 fetch latency", f"{last.p95_fetch_ms / 1000:.1f}s", border=True)
+c[4].metric("Slow fetch (p95)", f"{last.p95_fetch_ms / 1000:.1f}s", border=True)
 st.dataframe(runs, hide_index=True, column_config={
     "board_success_rate": st.column_config.NumberColumn("Success", format="percent"),
     "change_rate": st.column_config.NumberColumn("Change rate", format="percent")})
