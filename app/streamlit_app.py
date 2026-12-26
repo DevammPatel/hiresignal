@@ -8,25 +8,26 @@ st.set_page_config(page_title="HireSignal", page_icon=":material/radar:", layout
 from hs_ui import q  # noqa: E402 - page config has to come first
 
 pages = {
-    "Market": [
-        st.Page("views/overview.py", title="Market overview", icon=":material/insights:", default=True),
-        st.Page("views/trends.py", title="Trends", icon=":material/trending_up:"),
-        st.Page("views/skills.py", title="Skills", icon=":material/psychology:"),
+    "": [st.Page("views/home.py", title="Home", icon=":material/home:", default=True)],
+    "Find a job": [
+        st.Page("views/matcher.py", title="Resume matcher", icon=":material/person_search:"),
+        st.Page("views/jobs.py", title="Latest roles", icon=":material/work:"),
         st.Page("views/salaries.py", title="Salaries", icon=":material/payments:"),
+        st.Page("views/skills.py", title="Skills", icon=":material/psychology:"),
+    ],
+    "The market": [
+        st.Page("views/overview.py", title="Overview", icon=":material/insights:"),
+        st.Page("views/trends.py", title="Trends", icon=":material/trending_up:"),
         st.Page("views/companies.py", title="Companies", icon=":material/apartment:"),
     ],
-    "Find a job": [
-        st.Page("views/jobs.py", title="Latest roles", icon=":material/work:"),
-        st.Page("views/matcher.py", title="Resume matcher", icon=":material/person_search:"),
-    ],
-    "Data": [
+    "Behind the scenes": [
         st.Page("views/ask.py", title="Ask the data", icon=":material/forum:"),
         st.Page("views/health.py", title="Pipeline health", icon=":material/monitor_heart:"),
     ],
 }
 nav = st.navigation(pages)
 with st.sidebar:
-    st.markdown("**HireSignal** · open job-market intelligence for data & AI roles, rebuilt daily for $0.")
+    st.markdown("**HireSignal** · data & AI jobs that fit you, what they pay and what to learn. Updated daily.")
     as_of = q("select max(run_at) as t from marts.mart_pipeline_runs").t.iloc[0]
     age_days = (pd.Timestamp.now(tz="UTC") - as_of).days
     st.caption(f"Data from {as_of:%b %d, %Y}")

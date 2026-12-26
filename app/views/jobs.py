@@ -6,7 +6,8 @@ st.caption("Every open data & AI posting we track, newest first. Links go to the
 
 c1, c2, c3, c4 = st.columns([3, 2, 2, 2])
 text = c1.text_input("Search", placeholder="Title, company or skill")
-fams = c2.multiselect("Role family", DATA_FAMILIES, format_func=fam, placeholder="All")
+picked = st.session_state.get("family")  # chosen on the home page
+fams = c2.multiselect("Role family", DATA_FAMILIES, default=[picked] if picked in DATA_FAMILIES else [], format_func=fam, placeholder="All")
 levels = c3.multiselect("Seniority", SENIORITY, placeholder="Any")
 regions = q("""select region from marts.fct_postings where is_open and is_data_ai and region is not null
                group by 1 order by count(*) desc""").region.tolist()
