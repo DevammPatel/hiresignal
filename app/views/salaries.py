@@ -24,7 +24,8 @@ else:
     order = [s for s in SENIORITY if s in set(lad.seniority)]
     st.altair_chart(salary_ranges(lad, "seniority", sort_by=order), width="stretch")
     st.caption("Career ladder top to bottom. Intern pay is annualised from hourly rates. "
-               "Levels with fewer than 5 disclosed salaries are hidden.")
+               "Levels with fewer than 5 disclosed salaries are hidden. 'Mid' also holds every title that names no level, "
+               "and some top-paying labs never name one, so it can pay more than 'senior'.")
 
 st.divider()
 st.subheader("Estimate a salary")
@@ -55,8 +56,8 @@ skill_names = dict(zip(skills.skill_id, skills.skill_name, strict=True))
 with st.form("estimate"):
     c1, c2, c3 = st.columns(3)
     title = c1.text_input("Job title", "Senior Data Engineer")
-    rf = c1.selectbox("Role family", [x for x in mdl.categories["role_family"] if x in DATA_FAMILIES] or
-                      mdl.categories["role_family"], format_func=fam)
+    families = [x for x in DATA_FAMILIES if x in mdl.categories["role_family"]]
+    rf = c1.selectbox("Role family", families, format_func=fam)  # starts on data engineering, like the example title
     sen = c2.selectbox("Seniority", [s for s in SENIORITY if s in mdl.categories["seniority"]], index=3)
     yoe = c2.number_input("Years of experience required", 0, 20, 5)
     metro = c3.selectbox("Metro", ["(none / other)", *mdl.categories["metro"]])
