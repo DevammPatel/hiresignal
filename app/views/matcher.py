@@ -28,6 +28,7 @@ if (st.button("Find matches", type="primary") or from_home) and long_enough(text
         st.stop()
     df = pd.DataFrame([m.__dict__ for m in matches])
     df["listed"] = [f"{m.n_matched} of {m.n_listed}" if m.n_listed else "none listed" for m in matches]
+    df["salary"] = df.salary.fillna("not posted")
     df["matched_skills"] = df.matched_skills.apply(", ".join)
     df["missing_skills"] = df.missing_skills.apply(lambda s: ", ".join(s[:6]))
     st.dataframe(df[["score", "title", "company_name", "salary", "missing_skills", "url", "location", "listed",
